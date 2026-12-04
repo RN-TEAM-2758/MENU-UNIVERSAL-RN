@@ -26,8 +26,6 @@ local ROW_H = 38
 
 local START_OPEN = false
 
--- Ícones de linha das abas (opcional). Cole o ID da imagem do Roblox para cada aba.
--- Exemplo: Combate = "rbxassetid://123456789". Vazio = mantém o emoji.
 local TAB_ICONS = {
     Combate = "", Farm = "", Visual = "", Movimento = "", Misc = "",
     Remote = "", Executor = "", Status = "", Eventos = "", Config = "",
@@ -55,10 +53,6 @@ if HAS_FS and type(isfolder) == "function" and type(makefolder) == "function" th
     end)
 end
 
-
--- Ícones das abas embutidos (PNG branco 96x96, tingido pelo tema).
--- São gravados na pasta do executor e carregados com getcustomasset.
--- Se o executor não suportar, ou se você colocar um ID em TAB_ICONS, vale o ID / emoji.
 local TAB_ICON_DATA = {
     Combate = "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",
     Farm = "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",
@@ -406,9 +400,6 @@ function Nova.CreateWindow(opts)
         table.insert(accentUpdaters, fn)
     end
 
-    -- VFX de toque: onda (ripple) que sai do ponto tocado + o alvo clareia enquanto está pressionado.
-    -- Mexe só na transparência (não na cor), então não briga com cores de estado (ON/OFF).
-    -- amount = false -> só a onda, sem clarear (para botões que já animam a própria transparência).
     local GuiService = game:GetService("GuiService")
     local function ripple(target, input)
         local ap, as = target.AbsolutePosition, target.AbsoluteSize
@@ -466,7 +457,6 @@ function Nova.CreateWindow(opts)
             if not dim then
                 return
             end
-            -- só lê o valor "de repouso" quando nada está animando (evita ficar preso meio transparente)
             if not held and not releasing then
                 base = target[prop]
             end
@@ -934,8 +924,6 @@ function Nova.CreateWindow(opts)
         }
     end
 
-    -- Só o MESMO dedo que começou o arrasto pode mover/soltar.
-    -- (Antes qualquer toque servia: com dois dedos na tela o botão pulava para o 2º dedo.)
     local function matchesDrag(drag, input, ending)
         if input == drag.input then
             return true
@@ -945,8 +933,6 @@ function Nova.CreateWindow(opts)
             if input.UserInputType ~= Enum.UserInputType.Touch then
                 return false
             end
-            -- alguns executores entregam outro objeto para o mesmo dedo: aceita só se estiver
-            -- colado na última posição conhecida do dedo que está arrastando
             local p = Vector2.new(input.Position.X, input.Position.Y)
             return (p - drag.last).Magnitude <= 90
         end
@@ -974,7 +960,6 @@ function Nova.CreateWindow(opts)
         end
     end))
 
-    -- onDrop (opcional): chamado quando o arrasto termina depois de ter movido o alvo.
     local function makeDraggable(handle, target, pos, getSize, onTap, canDrag, onDrop)
         track(handle.InputBegan:Connect(function(input)
             local t = input.UserInputType
@@ -1233,7 +1218,6 @@ function Nova.CreateWindow(opts)
         Launcher.Size = UDim2.fromOffset(s, s)
     end
     fitLauncher()
-    -- Anel do botão flutuante: pulsa na cor de destaque com o menu fechado, fica branco com o menu aberto.
     local launcherRing = stroke(Launcher, Theme.Accent, 2.5, 0.1)
     local ringPulse = nil
     local function paintLauncher()
@@ -1525,7 +1509,6 @@ function Nova.CreateWindow(opts)
             local goalColor = value and Theme.Accent or Theme.Off
             switchGlow.Color = Theme.Accent
             if animate then
-                -- VFX: bolinha com efeito mola + brilho em volta quando liga
                 TweenService:Create(knob, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = goalPos}):Play()
                 tween(switchBg, 0.15, {BackgroundColor3 = goalColor})
                 if value then
@@ -3483,7 +3466,6 @@ function Nova.CreateWindow(opts)
             if on then
                 indicator.Size = UDim2.fromOffset(3, 4)
                 tween(indicator, 0.2, {Size = UDim2.fromOffset(3, 18)})
-                -- VFX: conteúdo da aba entra deslizando
                 page.Position = UDim2.fromOffset(0, 16)
                 TweenService:Create(page, TweenInfo.new(0.26, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {Position = UDim2.fromOffset(0, 0)}):Play()
             end
@@ -3628,7 +3610,6 @@ function Nova.CreateWindow(opts)
                         BackgroundTransparency = 0.35, BorderSizePixel = 0, Active = true, LayoutOrder = 0,
                     }, holder)
                     corner(bar, 8)
-                    -- Alça: arrasta a janela sempre (mesmo com o menu fechado).
                     local grip = new("TextButton", {
                         Name = "Grip", Size = UDim2.fromOffset(22, 28), BackgroundTransparency = 1, AutoButtonColor = false,
                         Text = "⋮⋮", Font = FONT_BOLD, TextSize = 13, TextColor3 = Theme.SubText,
@@ -3691,7 +3672,6 @@ function Nova.CreateWindow(opts)
                         return floatDragOK or gripActive
                     end)
                     makeDraggable(grip, holder, pos, getHolderSize)
-                    -- Girou a tela / mudou a resolução: mantém a janela dentro da tela.
                     sizeConn = Root:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
                         if holder then
                             pos.x, pos.y = place(holder, pos.x, pos.y, holder.AbsoluteSize)
@@ -3793,7 +3773,6 @@ function Nova.CreateWindow(opts)
         if visible then
             fitWindow()
             if not wasVisible then
-                -- VFX: janela sobe com efeito mola e a borda acende
                 local goal = Main.Position
                 Main.Position = goal + UDim2.fromOffset(0, 22)
                 TweenService:Create(Main, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = goal}):Play()
@@ -3960,7 +3939,6 @@ function Nova.CreateWindow(opts)
             TextTruncate = Enum.TextTruncate.AtEnd,
             LayoutOrder = 1,
         })
-        -- Barrinha que encolhe até a notificação sumir.
         local timeBar = new("Frame", {
             AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 3, 1, 0), Size = UDim2.new(1, -3, 0, 2),
             BackgroundColor3 = color, BackgroundTransparency = 0.35, BorderSizePixel = 0,
@@ -4096,9 +4074,7 @@ function Nova.CreateWindow(opts)
         launcherPos.x, launcherPos.y = place(Launcher, 12, vp.Y * 0.3, LAUNCHER_SIZE)
     end
 
-    -- Gruda o botão flutuante na borda esquerda/direita mais próxima (Config → Interface).
     local function snapLauncher(animate)
-        -- desligado por padrão: o botão fica exatamente onde você soltar
         if Window.Flags.ui_launcher_snap_v2 ~= true then
             return
         end
@@ -4116,7 +4092,6 @@ function Nova.CreateWindow(opts)
     end
     Window.SnapLauncher = snapLauncher
 
-    -- Posição do botão flutuante salva na config (em fração da tela, funciona em qualquer resolução).
     local launcherEl = {Name = "Posição do botão flutuante", NoLog = true}
     function launcherEl:Get()
         local vp = viewport()
@@ -4502,11 +4477,6 @@ local function parsePathExpr(text)
     return {segs = segs, method = method}
 end
 
--- Resolução de caminhos com busca em profundidade (backtracking):
---  • nomes repetidos: se o 1º "model" não leva ao final, tenta os outros "model" irmãos;
---  • nomes com ponto/barra no meio (ex.: "Modelo.v2", "pasta(1)"): tenta juntar segmentos;
---  • diferença de maiúsculas/minúsculas: usada só como último recurso;
---  • sem prefixo Workspace/game: procura no Workspace e, se não achar, no game (serviços).
 local resolvePath, resolveRelative
 do
     local BUDGET = 4000
@@ -4635,10 +4605,6 @@ do
         return nil
     end
 
-    -- Procura um caminho relativo dentro de um modelo. Aceita só o nome (busca em todo o
-    -- modelo), um caminho parcial (Hurtboxes.NapeHurtbox) ou até o caminho completo
-    -- (Workspace.npc.Hurtboxes.NapeHurtbox): se o começo não existir dentro do modelo,
-    -- vai descartando os primeiros trechos até achar.
     local relCache = {}
     function resolveRelative(model, text)
         local entry = relCache[text]
@@ -4665,7 +4631,6 @@ do
                 return cur
             end
         end
-        -- último recurso: o texto inteiro como um único nome (nomes com ponto)
         local whole = text
         return model:FindFirstChild(whole) or model:FindFirstChild(whole, true)
     end
@@ -4684,8 +4649,6 @@ local function resolveDirs(text)
 end
 
 local function childrenOf(dirs)
-    -- filhos diretos; Folders (e Models sem partes próprias) são atravessados
-    -- até 4 níveis, para pastas aninhadas não esconderem os itens.
     local out = {}
     local function add(d, depth)
         for _, c in ipairs(d:GetChildren()) do
@@ -4733,10 +4696,6 @@ local function isAlly(plr)
     return plr.Team ~= nil and LocalPlayer.Team ~= nil and plr.Team == LocalPlayer.Team
 end
 
--- Team Check avançado (usado pelo Aimbot de Jogadores).
--- Cobre: Teams do Roblox, TeamColor, Attributes e valores (StringValue/ObjectValue/BrickColorValue/
--- IntValue...) em Player, leaderstats e Character. A primeira fonte em que os DOIS jogadores têm
--- informação de time decide; se nenhuma fonte tiver dados dos dois, trata como inimigo.
 local TEAM_KEYS_ORDER = {"team", "teamname", "teamid", "teamcolor", "side", "faction", "squad", "clan", "alliance", "group", "equipe", "time", "lado"}
 local TEAM_KEY_SET = {}
 for _, k in ipairs(TEAM_KEYS_ORDER) do
@@ -4745,7 +4704,6 @@ end
 local teamCache = setmetatable({}, {__mode = "k"})
 local teamEpoch = 0
 
--- Qualquer mudança de time/jogador incrementa a "época" e invalida todo o cache na hora.
 local function invalidateTeams()
     teamEpoch = teamEpoch + 1
 end
@@ -4764,8 +4722,6 @@ local function teamKeyValue(v)
     return s:lower()
 end
 
--- Lê o "identificador de time" de um Player ou Character (Attributes e valores filhos).
--- A ordem de prioridade é fixa (TEAM_KEYS_ORDER), então o resultado é sempre o mesmo.
 local function readTeamId(inst)
     if not inst then
         return nil
@@ -4818,20 +4774,16 @@ end
 
 local function computeSameTeam(plr)
     local me = LocalPlayer
-    -- 1) Teams do Roblox
     if me.Team ~= nil and plr.Team ~= nil then
         return me.Team == plr.Team
     end
-    -- 2) TeamColor (jogos sem objetos Team, só com cor)
     if not me.Neutral and not plr.Neutral then
         return me.TeamColor == plr.TeamColor
     end
-    -- 3) Attributes / valores no Player
     local mine, theirs = readTeamId(me), readTeamId(plr)
     if mine ~= nil and theirs ~= nil then
         return mine == theirs
     end
-    -- 4) Attributes / valores no Character
     mine, theirs = readTeamId(me.Character), readTeamId(plr.Character)
     if mine ~= nil and theirs ~= nil then
         return mine == theirs
@@ -4842,7 +4794,6 @@ end
 local function isTeammate(plr)
     local now = os.clock()
     local c = teamCache[plr]
-    -- cache curto (0.2s) + invalidado por eventos; cobre valores que mudam sem disparar sinal
     if c and c.e == teamEpoch and now - c.t < 0.2 then
         return c.v
     end
@@ -4852,7 +4803,6 @@ local function isTeammate(plr)
     return v
 end
 
--- Escuta mudanças de time de cada jogador (inclusive quem entra depois) e do próprio jogador local.
 local teamHooked = setmetatable({}, {__mode = "k"})
 local function hookTeamSignals(plr)
     if teamHooked[plr] then
@@ -4927,8 +4877,6 @@ local function savedList(flag)
     return out
 end
 
--- Modo universal: registro automático de NPCs (qualquer Model com Humanoid que não seja jogador).
--- Usado quando o campo de pasta fica vazio; não precisa de Dex nem de caminho.
 local autoNPCs = setmetatable({}, {__mode = "k"})
 do
     local function track(inst)
@@ -4974,10 +4922,6 @@ local function getNPCs(dirText)
     local list = {}
     local seen = {}
 
-    -- Só considera o Model que possui diretamente o Humanoid e o
-    -- HumanoidRootPart. Isso evita retornar uma pasta/Model externo
-    -- que apenas agrupa o NPC (ex.: Enemies["Sorcerer Student"]
-    -- ["Sorcerer Student"]).
     local function isNPC(model)
         if not model or not model:IsA("Model") then
             return false
@@ -5005,11 +4949,8 @@ local function getNPCs(dirText)
         end
     else
         for _, dir in ipairs(resolveDirs(dirText)) do
-            -- O diretório informado também pode ser o próprio Model NPC.
             addNPC(dir)
 
-            -- GetDescendants percorre qualquer nível de pastas e Models,
-            -- sem limite artificial de profundidade.
             local ok, descendants = pcall(function()
                 return dir:GetDescendants()
             end)
@@ -5245,7 +5186,6 @@ function Mover.playing(owner)
     return Mover.tween ~= nil and Mover.owner == owner and Mover.tween.PlaybackState == Enum.PlaybackState.Playing
 end
 
--- Pathfinding (PathfindingService) + visual 3D da rota
 do
     local VIZ_ROOT = "RN_TEAM_Viz"
 
@@ -5479,7 +5419,6 @@ do
         end
     end
 
-    -- Igual ao Mover.to, mas contornando obstáculos quando "nav_on" está ligado.
     function Mover.go(owner, root, pos, speed)
         if not F.nav_on then
             return Mover.to(owner, root, pos, speed)
@@ -5752,10 +5691,7 @@ do
 
     local storeP, storeN = {}, {}
 
-    -- Procura a parte personalizada dentro do NPC: nome simples (busca em todo o modelo)
-    -- ou caminho relativo separado por "." ou "/" (ex.: Corpo.Hitbox).
     local function findCustomPart(model, text)
-        -- aceita "NapeHurtbox", "Hurtboxes.NapeHurtbox" ou "Workspace.npc.Hurtboxes.NapeHurtbox"
         local cur = resolveRelative(model, text)
         if not cur then
             return nil
@@ -6357,7 +6293,6 @@ do
         if current and (not current.Parent or not isAlive(current)) then
             local plr = currentPlr
             if plr and plr.Parent == Players then
-                -- mesmo jogador renasceu: troca para o novo personagem; espera até 6s antes de pular
                 local ch = plr.Character
                 if ch and ch ~= current and isAlive(ch) then
                     current = ch
@@ -6398,7 +6333,6 @@ do
 end
 
 do
-    -- 📷 Câmera Livre: sem limites (atravessa paredes, qualquer altura, qualquer direção). Só no seu cliente.
     local s = tabVisual:AddSection("📷 Câmera Livre")
     local BIND = "RNTEAM_FreeCam"
     local FC_enable, FC_disable
@@ -6591,7 +6525,6 @@ do
         end
     end)
 
-    -- garante o estado certo mesmo quando a config salva liga o toggle sem disparar o callback
     task.spawn(function()
         while Win:IsAlive() do
             if F.cam_on and not bound then
@@ -6609,72 +6542,52 @@ do
 end
 
 do
-    -- 🔒 Shift Lock (botão flutuante arrastável + atalho Shift)
     local s = tabVisual:AddSection("🔒 Shift Lock")
-    local Settings = UserSettings():GetService("UserGameSettings")
-    local COL_OFF = Color3.fromRGB(180, 180, 180)
-    local COL_ON = Color3.fromRGB(0, 140, 255)
-    local TWEEN = TweenInfo.new(0.15, Enum.EasingStyle.Quad)
-    local CAM_OFFSET = Vector3.new(1.75, 0, 0)
+    local OFFSET = Vector3.new(1.75, 0.4, 0)
+    local TOGGLE_KEYS = {[Enum.KeyCode.Z] = true, [Enum.KeyCode.LeftShift] = true}
+    local BIND = "RNTeamShiftLockStep"
+    local COL_OFF = Color3.fromRGB(120, 120, 120)
+    local COL_ON = Color3.fromRGB(90, 220, 140)
 
     local enabled = false
-    local defRot = Settings.RotationType
-    if defRot == Enum.RotationType.CameraRelative then
-        defRot = Enum.RotationType.MovementRelative
-    end
 
     local gui = Instance.new("ScreenGui")
     gui.Name = "RNTeamShiftLockGui"
-    gui.IgnoreGuiInset = true
-    gui.DisplayOrder = 1
     gui.ResetOnSpawn = false
+    gui.DisplayOrder = 50
 
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.fromOffset(52, 52)
-    frame.Position = UDim2.new(1, -68, 0, 52)
-    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
-    frame.BackgroundTransparency = 0.45
-    frame.BorderSizePixel = 0
-    frame.Parent = gui
-    Instance.new("UICorner", frame).CornerRadius = UDim.new(1, 0)
+    local btn = Instance.new("TextButton")
+    btn.Name = "Lock"
+    btn.AnchorPoint = Vector2.new(1, 1)
+    btn.Position = UDim2.new(1, -16, 1, -110)
+    btn.Size = UDim2.fromOffset(48, 48)
+    btn.BackgroundColor3 = Color3.fromRGB(27, 52, 65)
+    btn.BackgroundTransparency = 0.25
+    btn.AutoButtonColor = true
+    btn.Text = "LOCK"
+    btn.TextSize = 11
+    btn.Font = Enum.Font.GothamBold
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.Parent = gui
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
 
-    local stroke = Instance.new("UIStroke", frame)
+    local stroke = Instance.new("UIStroke", btn)
     stroke.Thickness = 2
-    stroke.Transparency = 0.3
     stroke.Color = COL_OFF
-
-    local icon = Instance.new("ImageLabel", frame)
-    icon.Size = UDim2.fromScale(0.62, 0.62)
-    icon.AnchorPoint = Vector2.new(0.5, 0.5)
-    icon.Position = UDim2.fromScale(0.5, 0.5)
-    icon.BackgroundTransparency = 1
-    icon.Image = "rbxasset://textures/MouseLockedCursor.png"
-    icon.ImageColor3 = COL_OFF
-    icon.ScaleType = Enum.ScaleType.Fit
-
-    local btn = Instance.new("TextButton", frame)
-    btn.Size = UDim2.fromScale(1, 1)
-    btn.BackgroundTransparency = 1
-    btn.Text = ""
-    Win.PressEffect(btn, icon, 0.5)
 
     local mounted = mountGui(gui)
 
-    local function apply()
-        pcall(function()
-            Settings.RotationType = enabled and Enum.RotationType.CameraRelative or defRot
-        end)
-        local hum = getHum()
-        if hum then
-            hum.CameraOffset = enabled and CAM_OFFSET or Vector3.new()
-        end
+    local function paint()
+        stroke.Color = enabled and COL_ON or COL_OFF
+        btn.TextColor3 = enabled and COL_ON or Color3.new(1, 1, 1)
     end
 
-    local function paint(state)
-        local col = state and COL_ON or COL_OFF
-        TweenService:Create(icon, TWEEN, {ImageColor3 = col}):Play()
-        TweenService:Create(stroke, TWEEN, {Color = col}):Play()
-        TweenService:Create(frame, TWEEN, {BackgroundTransparency = state and 0.2 or 0.45}):Play()
+    local function release()
+        UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+        local hum = getHum()
+        if hum then
+            hum.AutoRotate = true
+        end
     end
 
     local function set(state)
@@ -6683,18 +6596,19 @@ do
             return
         end
         enabled = state
-        apply()
-        paint(state)
+        paint()
+        if not state then
+            release()
+        end
     end
 
-    -- liga/desliga pelo botão ou atalho mantendo o toggle do menu sincronizado
     local function flip()
+        local target = not enabled
         local el = Win.Elements.sl_on
         if el then
-            el:Set(not enabled, false)
-        else
-            set(not enabled)
+            el:Set(target, false)
         end
+        set(target)
     end
 
     s:AddToggle({
@@ -6704,76 +6618,56 @@ do
         end,
     })
     s:AddToggle({
-        Name = "Mostrar botão flutuante", Flag = "sl_btn", Default = false, Feature = false,
+        Name = "Mostrar botão", Flag = "sl_btn", Default = true, Feature = false,
         Callback = function(v)
             gui.Enabled = v == true
         end,
     })
-    s:AddToggle({Name = "Atalho Shift (PC)", Flag = "sl_key", Default = true, Feature = false})
+    s:AddToggle({Name = "Atalho Z / Shift (PC)", Flag = "sl_key", Default = true, Feature = false})
 
-    connect(LocalPlayer.CharacterAdded, function(char)
-        if not enabled then
+    connect(btn.Activated, flip)
+
+    connect(UserInputService.InputBegan, function(input, gp)
+        if gp or F.sl_key == false then
             return
         end
-        char:WaitForChild("Humanoid", 10)
-        task.defer(apply)
-    end)
-
-    local dragging, moved = false, false
-    local dragInput, dragStart, startPos
-
-    connect(btn.InputBegan, function(input)
-        if input.UserInputType == Enum.UserInputType.Touch
-            or input.UserInputType == Enum.UserInputType.MouseButton1 then
-            dragging = true
-            moved = false
-            dragInput = input
-            dragStart = input.Position
-            startPos = frame.AbsolutePosition
-        end
-    end)
-
-    connect(UserInputService.InputChanged, function(input)
-        if not dragging then
-            return
-        end
-        local isTouch = input.UserInputType == Enum.UserInputType.Touch and input == dragInput
-        local isMouse = input.UserInputType == Enum.UserInputType.MouseMovement
-        if not (isTouch or isMouse) then
-            return
-        end
-        local delta = input.Position - dragStart
-        if delta.Magnitude > 8 then
-            moved = true
-        end
-        if moved then
-            local screen = gui.AbsoluteSize
-            local size = frame.AbsoluteSize
-            local x = math.clamp(startPos.X + delta.X, 0, screen.X - size.X)
-            local y = math.clamp(startPos.Y + delta.Y, 0, screen.Y - size.Y)
-            frame.Position = UDim2.fromOffset(x, y)
-        end
-    end)
-
-    connect(UserInputService.InputEnded, function(input, gp)
-        if dragging and (input == dragInput or input.UserInputType == Enum.UserInputType.MouseButton1) then
-            dragging = false
-            dragInput = nil
-            if not moved then
-                flip()
-            end
-            moved = false
-            return
-        end
-        if gp then
-            return
-        end
-        if F.sl_key ~= false and input.KeyCode == Enum.KeyCode.LeftShift then
+        if TOGGLE_KEYS[input.KeyCode] then
             flip()
         end
     end)
 
-    -- sincroniza com a config salva (toggle ligado sem disparar callback)
+    pcall(function()
+        RunService:UnbindFromRenderStep(BIND)
+    end)
+    RunService:BindToRenderStep(BIND, Enum.RenderPriority.Camera.Value + 1, function()
+        if not enabled then
+            return
+        end
+        local ch = LocalPlayer.Character
+        local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+        local root = ch and ch:FindFirstChild("HumanoidRootPart")
+        local cam = Workspace.CurrentCamera
+        if not (hum and root and cam) or hum.Health <= 0 or hum.Sit then
+            return
+        end
+
+        hum.AutoRotate = false
+
+        local look = cam.CFrame.LookVector
+        local flat = Vector3.new(look.X, 0, look.Z)
+        if flat.Magnitude > 0.001 then
+            root.CFrame = CFrame.lookAt(root.Position, root.Position + flat)
+        end
+
+        cam.CFrame = cam.CFrame * CFrame.new(OFFSET)
+
+        if UserInputService.MouseEnabled and UserInputService.KeyboardEnabled then
+            UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+        else
+            UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+        end
+    end)
+
     task.spawn(function()
         while Win:IsAlive() do
             if (F.sl_on == true) ~= enabled then
@@ -6788,11 +6682,16 @@ do
 
     Win:OnDestroy(function()
         enabled = false
-        apply()
+        pcall(function()
+            RunService:UnbindFromRenderStep(BIND)
+        end)
+        pcall(release)
         pcall(function()
             gui:Destroy()
         end)
     end)
+
+    paint()
 end
 
 do
@@ -7237,9 +7136,6 @@ do
 end
 
 do
-    -- ================= Detectar pasta de NPCs (chegando perto do NPC) =================
-    -- Acha a pasta onde o NPC está, destaca ele por 3 s e preenche os campos de pasta de NPCs.
-    -- Não mexe em campos de peça específica (ex.: parte personalizada da hitbox).
     local DIR_FLAGS = {"fn_dir", "pn_dir", "aimn_dir", "hbn_dir", "spec_dir", "ev_npc_dir"}
     local FLASH_TIME = 3
     local known = {}
@@ -8123,8 +8019,6 @@ do
     local markUnit, markBox = nil, nil
     local panel = nil
 
-    -- Mostra o objeto escolhido no cartão do painel (nil = nada selecionado).
-    -- sel = {name = ..., kinds = {pp, cd, ti}, path = "..." ou nil, note = "..." ou nil}
     local function renderInfo(sel)
         if not (panel and panel.info) then
             return
@@ -8404,20 +8298,11 @@ do
         notify("Seletor de objeto", unit.Name .. " · " .. what .. "\n📂 " .. path, "success")
     end
 
-    -- Descobre o objeto tocado na tela. Usado pelo Seletor de objeto e também pelo Explorer,
-    -- para os dois escolherem exatamente do mesmo jeito.
-    -- Retorna unit, kinds  ou  nil, "motivo" ("nada" = não atingiu nada, "terreno" = só terreno).
-    -- O TouchTapInWorld entrega a posição CONTANDO a barra do topo do Roblox, mas o ScreenPointToRay
-    -- espera a posição SEM ela. Sem descontar, o raio saía sempre um pouco abaixo do dedo
-    -- (ex.: dois jogadores um em cima do outro -> pegava sempre o de baixo).
     Win.TapToScreen = function(pos)
         local inset = game:GetService("GuiService"):GetGuiInset()
         return Vector2.new(pos.X - inset.X, pos.Y - inset.Y)
     end
 
-    -- Vários raios em volta do toque (o dedo é grosso e uma peça de longe é pequena):
-    -- devolve as peças encontradas da melhor para a pior. Chão/mapa enorme e terreno ficam por último,
-    -- paredes invisíveis são atravessadas. Usado pelo Seletor de objeto e pelo Explorer.
     Win.PickCandidates = function(pos)
         local cam = Workspace.CurrentCamera
         if not cam then
@@ -8459,7 +8344,7 @@ do
                     invisible = okT and tr >= 0.95
                     local sz = part.Size
                     if math.max(sz.X, sz.Y, sz.Z) > 120 or part.Name == "Baseplate" then
-                        score = score + 45 -- chão / pedaço grande do mapa
+                        score = score + 45
                     end
                     if invisible then
                         score = score + 30
@@ -8470,7 +8355,7 @@ do
                     best[part] = {part = part, score = score, hitPos = res.Position}
                 end
                 if invisible then
-                    ex[#ex + 1] = part -- atravessa a parede invisível e procura o que tem atrás
+                    ex[#ex + 1] = part
                 else
                     break
                 end
@@ -8489,13 +8374,11 @@ do
         return list
     end
 
-    -- peça -> objeto "de verdade" (modelo/porta/item) + o que ele tem (prompt/click/toque)
     Win.PickUnit = function(part)
         local unit = pickUnit(part)
         return unit, scan(unit)
     end
 
-    -- Descobre o objeto tocado na tela. Retorna unit, kinds  ou  nil, "motivo".
     Win.PickAt = function(pos)
         local list = Win.PickCandidates(pos)
         local first = list[1]
@@ -8614,7 +8497,6 @@ do
         padding(card, 6, 6, 6, 8)
         new("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}, card)
 
-        -- Cabeçalho: alça de arrasto (⋮⋮ + título), minimizar e fechar
         local head = new("Frame", {
             Size = UDim2.fromOffset(IN_W, 30), BackgroundColor3 = Theme.Element, BackgroundTransparency = 0.25,
             BorderSizePixel = 0, LayoutOrder = 1, ZIndex = 7,
@@ -8650,7 +8532,6 @@ do
         })
         padding(dest, 4, 0, 4, 0)
 
-        -- Corpo (some ao minimizar)
         local bodyF = new("Frame", {
             Size = UDim2.fromOffset(IN_W, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1,
             LayoutOrder = 3, ZIndex = 7,
@@ -8665,7 +8546,6 @@ do
         corner(selBtn, 9)
         local selStroke = stroke(selBtn, MARK_COLOR, 1.5, 0.45)
 
-        -- Cartão do objeto selecionado
         local info = new("Frame", {
             Size = UDim2.fromOffset(IN_W, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Theme.Background,
             BackgroundTransparency = 0.2, BorderSizePixel = 0, LayoutOrder = 2, ZIndex = 8,
@@ -8689,7 +8569,6 @@ do
             TextColor3 = Theme.SubText, LayoutOrder = 3, ZIndex = 9,
         })
 
-        -- Ações
         local row = new("Frame", {
             Size = UDim2.fromOffset(IN_W, 32), BackgroundTransparency = 1, LayoutOrder = 3, ZIndex = 8,
         }, bodyF)
@@ -8765,7 +8644,6 @@ do
         Win._makeDraggable(handle, card, pos, function()
             return card.AbsoluteSize
         end, nil, nil)
-        -- mantém o painel na tela quando ele cresce (caminho longo) ou a tela gira
         local function keepInside()
             if card.Parent then
                 pos.x, pos.y = Win._place(card, pos.x, pos.y, card.AbsoluteSize)
@@ -8774,7 +8652,6 @@ do
         card:GetPropertyChangedSignal("AbsoluteSize"):Connect(keepInside)
         panel.conn = Root:GetPropertyChangedSignal("AbsoluteSize"):Connect(keepInside)
 
-        -- entrada suave
         card.BackgroundTransparency = 1
         tween(card, 0.18, {BackgroundTransparency = 0.04})
 
@@ -9447,11 +9324,6 @@ do
         return n
     end
 
-    -- ===== Card flutuante padrão (usado pelos botões de ação e pelo Auto Click) =====
-    -- Layout: [⋮⋮ alça] [ botão principal ] [⚙] [✕]  + painel de ajustes que abre com animação.
-    -- • Tocar no botão principal executa; arrastar por ele só funciona com o menu aberto (evita mover sem querer).
-    -- • A alça ⋮⋮ arrasta sempre, mesmo com o menu fechado.
-    -- • O ✕ pede confirmação (2º toque) para não apagar um botão sem querer.
     local CARD = {W = 204, H = 46, DANGER = Color3.fromRGB(150, 50, 60), DANGER_HOT = Color3.fromRGB(220, 70, 80)}
     local press = Win.PressEffect
 
@@ -9479,7 +9351,6 @@ do
         corner(ui.main, 8)
         padding(ui.main, 6, 0, 10, 0)
         press(ui.main)
-        -- pontinho de status (loop / rodando)
         ui.dot = new("Frame", {
             AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 6, 0.5, 0), Size = UDim2.fromOffset(6, 6),
             BackgroundColor3 = Color3.fromRGB(74, 222, 128), BorderSizePixel = 0, Visible = false, ZIndex = 8,
@@ -9557,7 +9428,6 @@ do
             end
         end)
 
-        -- Estilo comum dos controles do painel
         function ui.button(props)
             props.BackgroundColor3 = props.BackgroundColor3 or Theme.Element
             props.AutoButtonColor = false
@@ -9594,7 +9464,6 @@ do
             return b
         end
 
-        -- Posiciona em cascata (um embaixo do outro) e liga o arrasto.
         function ui.attach(onTap)
             local n = countFloats()
             local vp = Win._viewport()
@@ -9608,7 +9477,6 @@ do
                 return isDraggingEnabled
             end)
             Win._makeDraggable(ui.grip, card, ui.pos, size)
-            -- entrada suave
             card.BackgroundTransparency = 1
             ui.stroke.Transparency = 1
             tween(card, 0.2, {BackgroundTransparency = 0.06})
@@ -9618,7 +9486,6 @@ do
         return ui
     end
 
-    -- Cor de destaque e tela girada valem para todos os cards de uma vez.
     Win.BindAccent(function()
         for _, f in pairs(floats) do
             if f.ui then
@@ -9687,7 +9554,6 @@ do
         end
 
         local function run()
-            -- piscada de confirmação no toque
             main.BackgroundColor3 = Theme.Accent
             tween(main, 0.25, {BackgroundColor3 = looping and Theme.Element:Lerp(Theme.Accent, 0.3) or Theme.Element})
             task.spawn(function()
@@ -9740,8 +9606,6 @@ do
         Color3.fromRGB(255, 200, 0), Color3.fromRGB(180, 90, 255),
     }
 
-    -- Cada clique: move o cursor, aperta, SEGURA um instante e solta. Apertar e soltar no mesmo
-    -- frame é ignorado pelos botões do Roblox e pela maioria dos jogos (por isso o TAP_HOLD).
     local function virtualTap(x, y, slot, mode)
         local useMouse = mode ~= "touch"
         local useTouch = mode ~= "mouse"
@@ -9778,15 +9642,6 @@ do
         return ok
     end
 
-    -- ===== Auto Click: barra vertical (estilo app Auto Clicker) =====
-    --  ▶ / ■   inicia ou para todos os pontos
-    --  ➕       novo ponto (toque na tela para marcar)
-    --  ➖       remove o último ponto
-    --  ⚙       ajustes de cada ponto (marcar de novo, intervalo, modo, apagar)
-    --  ✥       arrastar a barra
-    --  ×       fechar (pede confirmação)
-    -- As bolinhas na tela: anel azul com o número em laranja. O clique de cada ponto usa o
-    -- mesmo virtualTap de antes (nada mudou em como o clique acontece).
     local AC = {targets = {}, uid = 0, bar = nil, panel = nil, pos = {x = 8, y = 200}}
     AC.BLUE = Color3.fromRGB(30, 136, 255)
     AC.ORANGE = Color3.fromRGB(255, 140, 0)
@@ -9825,7 +9680,6 @@ do
         end
     end
 
-    -- bolinha: anel azul + número laranja (pulsa enquanto clica)
     function AC.makeDot(t)
         local dot = new("Frame", {
             Name = "RN_AutoClickDot_" .. t.uid, Size = UDim2.fromOffset(26, 26), AnchorPoint = Vector2.new(0.5, 0.5),
@@ -9910,7 +9764,6 @@ do
         AC.capturing = nil
     end
 
-    -- marcar o ponto: o próximo toque na tela (fora da barra/painel) vira o alvo
     function AC.beginCapture(t)
         AC.endCapture()
         AC.setRunning(t, false)
@@ -10035,7 +9888,6 @@ do
         floats.autoclick = nil
     end
 
-    -- ---------- painel de ajustes (abre ao lado da barra) ----------
     function AC.placePanel()
         if not (AC.panel and AC.bar) then
             return
@@ -10045,7 +9897,7 @@ do
         local pw = AC.panel.AbsoluteSize.X > 0 and AC.panel.AbsoluteSize.X or 240
         local x = ap.X + sz.X + 8
         if x + pw > vp.X - 4 then
-            x = ap.X - pw - 8 -- sem espaço à direita: abre do lado esquerdo
+            x = ap.X - pw - 8
         end
         AC.panel.Position = UDim2.fromOffset(math.max(4, x), math.clamp(ap.Y, 4, math.max(4, vp.Y - AC.panel.AbsoluteSize.Y - 4)))
     end
@@ -10142,7 +9994,6 @@ do
         end
     end
 
-    -- ---------- a barra ----------
     function AC.ensureBar()
         if AC.bar and AC.bar.Parent then
             AC.bar.Visible = true
@@ -10167,26 +10018,21 @@ do
             press(b, b, false)
             return b
         end
-        -- ▶ / ■
         local play = slot(1)
         AC.playIcon = makeLabel(play, "▶", {
             Size = UDim2.fromScale(1, 1), TextSize = 30, Font = FONT_BOLD, TextColor3 = AC.BLUE,
             TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 14,
         })
-        -- ➕ (verde)
         local add = slot(2)
         AC.bar_(add, 26, 6, 0, AC.GREEN)
         AC.bar_(add, 6, 26, 0, AC.GREEN)
-        -- ➖ (vermelho)
         local rem = slot(3)
         AC.bar_(rem, 26, 6, 0, AC.RED)
-        -- ⚙
         local gear = slot(4)
         AC.gearIcon = makeLabel(gear, "⚙️", {
             Size = UDim2.fromScale(1, 1), TextSize = 28, Font = FONT_BOLD, TextColor3 = AC.GRAY,
             TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 14,
         })
-        -- ✥ (arrastar): cruz com setinhas
         local move = slot(5)
         AC.bar_(move, 26, 3, 0, AC.GRAY)
         AC.bar_(move, 3, 26, 0, AC.GRAY)
@@ -10196,7 +10042,6 @@ do
                 TextSize = 9, TextColor3 = AC.GRAY, Rotation = a[3], TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 14,
             })
         end
-        -- × fechar (pequeno)
         local close = slot(6)
         close.Size = UDim2.fromOffset(40, 24)
         AC.bar_(close, 14, 2, 45, Theme.SubText)
@@ -10206,7 +10051,6 @@ do
         add.MouseButton1Click:Connect(AC.add)
         rem.MouseButton1Click:Connect(function()
             if AC.capturing then
-                -- cancelando a marcação de um ponto novo (sem posição): apaga ele
                 local t = AC.capturing
                 AC.endCapture()
                 if not t.pos then
@@ -10233,7 +10077,6 @@ do
             AC.destroyAll()
         end)
 
-        -- painel de ajustes
         local pnl = new("Frame", {
             Name = "RN_AutoClickPanel", Size = UDim2.fromOffset(240, 0), AutomaticSize = Enum.AutomaticSize.Y,
             BackgroundColor3 = Theme.Surface, BackgroundTransparency = 0.06, BorderSizePixel = 0, Active = true,
@@ -10245,7 +10088,6 @@ do
         new("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, pnl)
         AC.panel = pnl
 
-        -- posição: lado esquerdo, no meio da tela; arrasta pelo ✥
         local vp = Win._viewport()
         AC.pos.x, AC.pos.y = Win._place(bar, 8, vp.Y * 0.3, Vector2.new(46, 270))
         Win._makeDraggable(move, bar, AC.pos, function()
@@ -10312,7 +10154,6 @@ do
 end
 
 do
-    -- ================= Aba Executor (visual neon) =================
     local K = {
         SLOTS = 10, HISTORY = 20, CONSOLE = 150, HL_LIMIT = 9000,
         HEADER = 44, BTN = 34, CONSOLE_H = 84, GUTTER = 34, PAD = 6,
@@ -10322,8 +10163,6 @@ do
         CODE = Enum.Font.Code,
     }
 
-    -- slots   = o que está salvo no arquivo (só muda em "Salvar").
-    -- drafts  = o que está na tela agora; vive só na memória (some ao sair do jogo/trocar de servidor).
     local slots, drafts, history = {}, {}, {}
     local saved = Win.Saved.exec_slots
     for i = 1, K.SLOTS do
@@ -10331,9 +10170,6 @@ do
         drafts[i] = slots[i]
     end
     local cur, expanded, codeSize, lastCursor = 1, false, 13, nil
-    -- No celular a camada colorida desenha as letras um pouco mais estreitas que a caixa de texto real,
-    -- então o cursor "descola" do texto. Por padrão, enquanto digita mostra o texto real (cursor colado)
-    -- e as cores voltam ao sair da caixa. Dá para manter as cores digitando no ⚙ do editor.
     local colorWhileTyping = Win.Saved.exec_color_typing == true
     Win.Elements.exec_color_typing = {
         NoLog = true,
@@ -10371,7 +10207,6 @@ do
         return s
     end
 
-    -- ---------- destaque de sintaxe (Luau) ----------
     local highlight
     do
         local KEYWORDS = {}
@@ -10472,7 +10307,6 @@ do
         return first
     end
 
-    -- ---------- construção da tela ----------
     local page = tabExec.Page
     page.ScrollingEnabled = false
     local stage = new("Frame", {Name = "ExecStage", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 300)}, page)
@@ -10499,7 +10333,6 @@ do
         return b, st
     end
 
-    -- Cabeçalho
     local header = new("Frame", {BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, K.HEADER), LayoutOrder = 1}, col)
     do
     local iconBox = new("Frame", {
@@ -10543,7 +10376,6 @@ do
     U.histBtn = mkBtn(right, "🕒 Histórico", UDim2.fromOffset(80, 36), {order = 2, textSize = 11})
     U.slotBtn = mkBtn(right, "Slot 1 ▾", UDim2.fromOffset(78, 36), {order = 3, textSize = 12})
 
-    -- Editor
     U.editorBox = new("Frame", {
         BackgroundColor3 = K.DARK, BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 200),
         LayoutOrder = 2, ClipsDescendants = true,
@@ -10587,7 +10419,6 @@ do
         TextYAlignment = Enum.TextYAlignment.Top, Text = "",
     }, U.scroll)
     padding(U.editor, K.PAD, K.PAD, K.PAD, K.PAD)
-    -- camada colorida por cima do TextBox (o texto real fica transparente; o cursor continua visível)
     U.hl = new("TextLabel", {
         BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), RichText = true, TextWrapped = false,
         Font = K.CODE, TextSize = codeSize, TextColor3 = Theme.Text, TextXAlignment = Enum.TextXAlignment.Left,
@@ -10609,7 +10440,6 @@ do
     end
     U.gearBtn = cornerIcon("⚙", -10)
 
-    -- Botões de ação
     local btnRow = new("Frame", {BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, K.BTN), LayoutOrder = 3}, col)
     new("UIListLayout", {
         FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6),
@@ -10626,7 +10456,6 @@ do
     U.copyBtn, rs[4] = mkBtn(btnRow, "📋 Copiar", bsize(1), {order = 4, textSize = 11})
     U.pasteBtn, rs[5] = mkBtn(btnRow, "📥 Colar", bsize(1), {order = 5, textSize = 11})
 
-    -- Efeito de toque: o vermelho aparece só enquanto o botão está sendo pressionado
     do
         local PRESS_BG = Color3.fromRGB(58, 10, 18)
         local MIN_SHOW = 0.15
@@ -10689,10 +10518,8 @@ do
         end
     end
 
-    -- Console removido: log() fica como função vazia para não quebrar as chamadas existentes
     local function log() end
 
-    -- Menus (popup) — ficam sobre o conteúdo, fecham ao tocar fora
     U.catcher = new("TextButton", {
         Name = "PopupCatcher", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "",
         AutoButtonColor = false, Visible = false, ZIndex = 30,
@@ -10769,7 +10596,6 @@ do
         U.popup.Visible = true
     end
 
-    -- ---------- lógica ----------
     local lastLines = 0
     local function refresh()
         local text = U.editor.Text
@@ -10786,9 +10612,6 @@ do
             U.gutter.Text = table.concat(t, "\n")
         end
         local okHl, res = false, nil
-        -- Enquanto digita: a camada mostra o texto simples (sem RichText), que é desenhado igual à
-        -- caixa de texto real, então o cursor fica colado. As cores voltam ao sair da caixa.
-        -- (Não mexe na transparência da caixa real: no celular o Roblox não redesenha durante a edição.)
         local typing = U.editor:IsFocused() and not colorWhileTyping
         if #text <= K.HL_LIMIT then
             if typing then
@@ -10835,7 +10658,6 @@ do
         U.gutter.TextSize = codeSize
     end
 
-    -- Tudo que é digitado fica guardado no rascunho do slot atual (só na memória).
     U.editor:GetPropertyChangedSignal("Text"):Connect(function()
         drafts[cur] = U.editor.Text
         refresh()
@@ -10899,7 +10721,6 @@ do
         end)
     end
 
-    -- ---------- botões ----------
     U.runBtn.MouseButton1Click:Connect(function()
         runCode(U.editor.Text)
     end)
@@ -11036,7 +10857,6 @@ do
         openPopup("history", "Histórico de execuções", list, 260)
     end)
 
-    -- ---------- ajuste de tamanho ----------
     fit = function()
         local ratio = MainFrame.Size.Y.Offset > 0 and MainFrame.AbsoluteSize.Y / MainFrame.Size.Y.Offset or 1
         if ratio <= 0 then
@@ -11407,7 +11227,6 @@ local function playIntro()
     local tweens = {}
     local cover, blur, prog, progConn
 
-    -- ===== utilitários =====
     local function ti(t, style, dir, delay, repeats, reverses)
         return TweenInfo.new(t, style or EASE.Quad, dir or DIR.Out, repeats or 0, reverses or false, delay or 0)
     end
@@ -11469,7 +11288,6 @@ local function playIntro()
         end)
     end
 
-    -- CanvasGroup permite esmaecer um conjunto inteiro de uma vez; sem ele cai para Frame.
     local groupClass = "Frame"
     do
         local ok, probe = pcall(Instance.new, "CanvasGroup")
@@ -11499,7 +11317,6 @@ local function playIntro()
         end
     end
 
-    -- ===== desfoque do mundo (aparece só quando as portas abrem) =====
     pcall(function()
         blur = Instance.new("BlurEffect")
         blur.Name = "RN_IntroBlur"
@@ -11507,7 +11324,6 @@ local function playIntro()
         blur.Parent = Lighting
     end)
 
-    -- ===== camada principal =====
     cover = new("Frame", {
         Name = "RN_Intro", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
         BorderSizePixel = 0, ZIndex = 1000, Active = true, ClipsDescendants = true,
@@ -11520,7 +11336,6 @@ local function playIntro()
         end
     end)
 
-    -- portas (duas metades) com brilho na junção
     local doors = {}
     for _, top in ipairs({true, false}) do
         local d = new("Frame", {
@@ -11550,7 +11365,6 @@ local function playIntro()
         doors[top and "top" or "bottom"] = {frame = d, glow = glow, line = line}
     end
 
-    -- brasas subindo
     local embers = new("Frame", {
         Name = "Embers", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1003,
     }, cover)
@@ -11574,7 +11388,6 @@ local function playIntro()
             {BackgroundTransparency = rng:NextNumber(0.25, 0.55)})
     end
 
-    -- anéis de choque (ondas)
     local function shock(d0, d1, dur, thick, color)
         local r = new("Frame", {
             AnchorPoint = MID, Position = CENTER, Size = UDim2.fromOffset(d0, d0),
@@ -11586,15 +11399,13 @@ local function playIntro()
         play(st, ti(dur, EASE.Quad, DIR.In), {Transparency = 1, Thickness = 0.5})
     end
 
-    -- ===== nome "RN TEAM" com espaçamento que se fecha =====
     local TS = math.max(14, math.floor(S * 0.2))
     local tight, wide = math.floor(TS * 1.25), math.floor(TS * 2.0)
-    local SLOT_MID = 4 -- centro dos 7 slots (R N _ T E A M); o slot 3 fica vazio como espaço
+    local SLOT_MID = 4
     local WORD = {
         {"R", 1, RED_HOT}, {"N", 2, RED_HOT},
         {"T", 3, WHITE}, {"E", 4, WHITE}, {"A", 5, WHITE}, {"M", 6, WHITE},
     }
-    -- T E A M pulam o slot 3 (espaço entre RN e TEAM)
     for _, w in ipairs(WORD) do
         if w[2] >= 3 then
             w[2] = w[2] + 1
@@ -11622,7 +11433,6 @@ local function playIntro()
         Transparency = NumberSequence.new({NSK(0, 1), NSK(0.25, 0), NSK(0.75, 0), NSK(1, 1)}),
     }, underline)
 
-    -- ===== HUD de carregamento =====
     local STATUS = {"Iniciando núcleo", "Carregando módulos", "Aplicando configurações", "Pronto"}
     local HW = math.clamp(math.floor(vp.X * 0.4), 170, 300)
     local hud = newGroup({
@@ -11678,7 +11488,6 @@ local function playIntro()
         end
     end)
 
-    -- dica para pular
     local touchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
     local hint = makeLabel(cover, touchOnly and "Toque para pular" or "Clique para pular", {
         AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -10), Size = UDim2.fromOffset(140, 14),
@@ -11686,13 +11495,11 @@ local function playIntro()
         TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 1007,
     })
 
-    -- ===== linha do tempo =====
     local function sequence()
         later(0.8, function()
             play(hint, ti(0.5), {TextTransparency = 0.35})
         end)
 
-        -- 1.20: RN TEAM abre espaço e fecha o espaçamento
         if not at(1.2) then return false end
         for i, l in ipairs(letters) do
             local w = WORD[i]
@@ -11705,7 +11512,6 @@ local function playIntro()
             play(underline, ti(0.8, EASE.Quint, DIR.Out), {Size = UDim2.fromOffset(tight * 7 + 24, 2)})
         end)
 
-        -- 1.60: HUD e progresso em etapas
         if not at(1.6) then return false end
         fadeGroup(hud, 0, 0.4)
         play(prog, ti(0.75, EASE.Quad, DIR.Out), {Value = 34})
@@ -11714,12 +11520,10 @@ local function playIntro()
         if not at(3.4) then return false end
         play(prog, ti(0.6, EASE.Quad, DIR.Out), {Value = 100})
 
-        -- 4.50: fim da carga, segue para a abertura
         if not at(4.5) then return false end
         return true
     end
 
-    -- ===== saída: portas se abrem revelando a interface =====
     local function outro(fast)
         outroStarted = true
         local k = fast and 0.55 or 1
@@ -11731,7 +11535,6 @@ local function playIntro()
         for _, p in ipairs(emberList) do
             play(p, ti(0.3 * k), {BackgroundTransparency = 1})
         end
-        -- a linha vermelha surge só agora: risca o centro da tela e vira clarão antes das portas abrirem
         for _, d in pairs(doors) do
             play(d.line, ti(0.5 * k, EASE.Quint, DIR.Out), {Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = WHITE})
             play(d.glow, ti(0.5 * k, EASE.Quint, DIR.Out), {Size = UDim2.new(1, 0, 0, 18), BackgroundColor3 = RED_HOT, BackgroundTransparency = 0.6})
@@ -11812,8 +11615,6 @@ do
         return nil
     end
 
-    -- FPS e ping ficam fixos no canto inferior esquerdo da tela:
-    -- não arrastam, não bloqueiam toque e não somem quando o menu fecha.
     local hud = new("Frame", {
         Name = "RN_PerfHUD",
         AnchorPoint = Vector2.new(0, 1),
@@ -14328,20 +14129,7 @@ do
 end
 
 do
-    -- =====================================================================
-    --  RN TEAM · GAME INTELLIGENCE  (Explorer somente leitura)
-    --  Mostra a árvore do jogo como o cliente enxerga, propriedades,
-    --  atributos, tags, lista de scripts e uma análise por classe.
-    --  Não altera nada no jogo.
-    -- =====================================================================
     local function runExplorer()
-        -- =================================================================
-        --  RN TEAM · Explorer estilo Roblox Studio / Dex
-        --  Janelas separadas: Explorer, Properties, Scripts, Analysis e 3D Preview.
-        --  Menu de contexto (segurar o dedo / botão direito / ⋯), edição de propriedades e desfazer.
-        --  Tudo o que é editado aqui muda só no SEU cliente (o servidor não recebe).
-        --  Menu flutuante: botão redondo → barra de ferramentas igual à do Studio.
-        -- =================================================================
         local ENVX = (getgenv and getgenv()) or _G
         local CollectionService = game:GetService("CollectionService")
         local C = {
@@ -14353,7 +14141,7 @@ do
             PANEL = Color3.fromRGB(37, 37, 37), FALSE = Color3.fromRGB(255, 99, 99),
         }
         local ROW_H, TITLE_H = 26, 30
-        local TREE_H = 20 -- altura das linhas da árvore (só do Explorer; Properties continua com ROW_H)
+        local TREE_H = 20
         local MAX_ROWS, MAX_RESULTS = 4000, 400
         local FONT_S, FONT_SB, FONT_B = Enum.Font.SourceSans, Enum.Font.SourceSansSemibold, Enum.Font.SourceSansBold
 
@@ -14391,12 +14179,11 @@ do
             table.insert(conns, c)
             return c
         end
-        local S_select, reveal, scrollToSelected, paintToolbar, render -- definidas mais abaixo
-        local X = {} -- funções compartilhadas: menu de contexto, edição, desfazer, diálogos
-        local selection = {} -- multi-seleção: [instância] = true (a principal fica em "selected")
-        local POPZ = 400 -- menus e diálogos ficam acima de tudo
+        local S_select, reveal, scrollToSelected, paintToolbar, render
+        local X = {}
+        local selection = {}
+        local POPZ = 400
 
-        -- ---------- desenhos (sem depender de símbolos da fonte) ----------
         local function bar(parent, w, h, rot, color, px, py, z)
             local b = mk("Frame", {
                 AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, px or 0, 0.5, py or 0), Size = UDim2.fromOffset(w, h),
@@ -14419,13 +14206,8 @@ do
             bar(parent, 7, 2.5, 45, color, 5, 5)
         end
 
-        -- ---------- ícones 3D do Explorer (PNG embutidos, 48x48) ----------
-        -- Gravados na pasta do executor e carregados com getcustomasset.
-        -- Classe sem ícone na tabela XI.CLASS continua usando o desenho antigo (fallback).
         local XI = {assets = {}, cache = {}, ready = false}
-        XI.SHEET_ID = "94269720812158" -- cole aqui o ID da imagem icones_explorer.png enviada ao Roblox
-        -- Ícones "HD Remaster": 197 PNGs 48x48, na ordem da folha (colunas da esquerda p/ direita, cima p/ baixo).
-        -- Todos os 197 são usados por pelo menos uma classe abaixo (nomes de classe reais do Roblox).
+        XI.SHEET_ID = "94269720812158"
         XI.CLASS = {
             ImageLabel = 1, ViewportFrame = 2, DataModel = 3, MaterialService = 4, MaterialVariant = 5, ChatWindowConfiguration = 6,
             Chat = 7, BubbleChatConfiguration = 8, ProximityPrompt = 9, Terrain = 10, ScreenGui = 11, ImageButton = 12,
@@ -14467,14 +14249,12 @@ do
                 return
             end
             local image = "rbxassetid://" .. id
-            -- se o ID for de um Decal, pega o ID da imagem que está dentro dele
             pcall(function()
                 local obj = game:GetObjects(image)[1]
                 if obj and obj:IsA("Decal") then
                     image = obj.Texture
                 end
             end)
-            -- folha de 15 colunas, células de 50px com 1px de margem
             for i = 1, 197 do
                 local col, lin = (i - 1) % 15, math.floor((i - 1) / 15)
                 XI.assets[i] = {image, Vector2.new(col * 50 + 1, lin * 50 + 1)}
@@ -14531,7 +14311,6 @@ do
             return hit or nil
         end
 
-        -- ---------- ícones por classe ----------
         local ICON = {
             DataModel = "🌎", Workspace = "🌎", Camera = "📷", Terrain = "⛰️", Players = "👥", Player = "👤",
             PlayerGui = "🖥️", Backpack = "🎒", PlayerScripts = "📜", Humanoid = "🧍", Lighting = "💡",
@@ -14589,7 +14368,6 @@ do
             end
             return "▫️"
         end
-        -- ---------- ícones desenhados nas cores do Roblox Studio (emoji não pode ser pintado) ----------
         local function rgb(r, g, b)
             return Color3.fromRGB(r, g, b)
         end
@@ -14613,7 +14391,6 @@ do
             Sparkles = {rgb(235, 120, 70), "*"}, Beam = {rgb(235, 120, 70), "~"}, Trail = {rgb(235, 120, 70), "~"},
             Sky = {BLU, "S"}, Atmosphere = {BLU, "A"}, ClickDetector = {BLU, "C"}, ProximityPrompt = {BLU, "P"},
             Shirt = {BLU, "S"}, Pants = {BLU, "P"}, BodyColors = {BLU, "B"},
-            -- serviços
             DataModel = {BLU, ""}, Workspace = {BLU, "W"}, Players = {rgb(95, 160, 225), "P"}, Player = {rgb(95, 160, 225), "P"},
             Lighting = {YEL, "L"}, ReplicatedStorage = {ORG, "R"}, ReplicatedFirst = {ORG, "R"}, StarterGui = {GRN, "G"},
             StarterPack = {ORG, "P"}, StarterPlayer = {rgb(95, 160, 225), "S"}, StarterPlayerScripts = {BLU, "S"},
@@ -14657,15 +14434,13 @@ do
                 return inst.Parent
             end)
             if okP and par == game then
-                return rgb(140, 150, 170), "", false -- serviço sem estilo próprio
+                return rgb(140, 150, 170), "", false
             end
             return rgb(150, 150, 160), "", false
         end
         local function hexOf(c)
             return string.format("#%02X%02X%02X", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
         end
-        -- versão para labels com RichText: um quadrado colorido no lugar do emoji
-        -- ícones reais do Studio: planilha nativa do Roblox (mesma que o Dex++ usa), 16x16 por ícone, em uma linha só
         local CLASS_SHEET = "rbxasset://textures/ClassImages.png"
         local IMGIDX = {Accessory=32, AccessoryDescription=104, Accoutrement=32, Actor=113, AdGui=145, AdPlacement=0, AdPortal=146, AlignOrientation=100, AlignPosition=99, AngularVelocity=103, Animation=60, AnimationController=60, AnimationTrack=60, Animator=60, ArcHandles=56, Atmosphere=28, Attachment=81, AudioAnalyzer=11, AudioChannelMixer=11, AudioChannelSplitter=11, AudioChorus=11, AudioCompressor=11, AudioDeviceInput=11, AudioDeviceOutput=11, AudioDistortion=11, AudioEcho=11, AudioEmitter=11, AudioEqualizer=11, AudioFDNReverb=11, AudioFader=11, AudioFilter=11, AudioFlanger=11, AudioGate=11, AudioLimiter=11, AudioListener=11, AudioPitchShifter=11, AudioPlayer=11, AudioRecorder=11, AudioReverb=11, AudioSpeechToText=11, AudioStreamReader=11, AudioStreamWriter=11, AudioTextToSpeech=11, AudioTremolo=11, AudioWindSynthesizer=11, AuroraScript=76, Backpack=20, BallSocketConstraint=86, Beam=96, BillboardGui=64, BindableEvent=67, BindableFunction=66, BlockMesh=8, BloomEffect=83, BlurEffect=83, BodyAngularVelocity=14, BodyForce=14, BodyGyro=14, BodyPartDescription=104, BodyPosition=14, BodyThrust=14, BodyVelocity=14, Bone=114, BoolValue=4, BoxHandleAdornment=111, BrickColorValue=4, CFrameValue=4, Camera=5, CanvasGroup=48, ChannelTabsConfiguration=141, CharacterMesh=60, Chat=33, ChatInputBarConfiguration=142, ChatService=33, ChatWindowConfiguration=141, ChorusSoundEffect=84, ClickDetector=41, Clouds=28, Color3Value=4, ColorCorrectionEffect=83, ColorGradingEffect=83, CompressorSoundEffect=84, ConeHandleAdornment=110, Configuration=58, Constraint=86, CoreGui=46, CorePackages=20, CornerWedgePart=1, CustomEvent=4, CustomEventReceiver=4, CylinderHandleAdornment=109, CylinderMesh=8, CylindricalConstraint=95, Debris=30, Decal=7, DepthOfFieldEffect=83, Dialog=62, DialogChoice=63, DistortionSoundEffect=84, DoubleConstrainedValue=4, DragDetector=41, EchoSoundEffect=84, EqualizerSoundEffect=84, Explosion=36, FaceControls=129, Fire=61, Flag=38, FlagStand=39, FlangeSoundEffect=84, FloorWire=4, Folder=77, FollowRotationBoneBehavior=53, FollowTwistBoneBehavior=53, ForceField=37, Frame=48, GeneratedFolder=77, GuiButton=52, GuiMain=47, HandRigDescription=53, Handles=53, Hat=45, Highlight=133, HingeConstraint=87, Hint=33, HopperBin=22, Humanoid=9, HumanoidDescription=104, HumanoidRigDescription=53, IKControl=53, ImageButton=52, ImageHandleAdornment=108, ImageLabel=49, IntConstrainedValue=4, IntValue=4, JointInstance=34, Keyframe=60, KeyframeMarker=60, Light=13, Lighting=13, LineForce=101, LineHandleAdornment=107, LinearVelocity=132, LocalScript=18, LocalizationService=92, LocalizationTable=97, MakeupDescription=104, MarketplaceService=46, MaterialService=131, MaterialVariant=130, MeshPart=73, Message=33, Model=2, ModuleScript=76, Motor6D=106, NegateOperation=72, NetworkClient=16, NetworkReplicator=29, NetworkServer=15, NoCollisionConstraint=105, NumberPose=60, NumberValue=4, ObjectValue=4, PackageLink=98, Pants=44, ParallelRampPart=1, Part=1, PartPairLasso=57, ParticleEmitter=80, ParticleEmitter2D=80, PathfindingLink=137, PathfindingModifier=128, PitchShiftSoundEffect=84, Plane=134, PlaneConstraint=134, Platform=35, PlatformLibraries=46, Player=12, PlayerGui=46, PlayerScripts=78, Players=21, Plugin=86, PluginDebugService=46, PluginGuiService=46, PointLight=13, Pose=60, PoseBase=60, Preloaded=70, PrismPart=1, PrismaticConstraint=88, ProximityPrompt=124, PyramidHandleAdornment=0, PyramidPart=1, RayValue=4, RemoteEvent=75, RemoteFunction=74, RenderingTest=5, ReplicatedFirst=70, ReplicatedStorage=70, ReverbSoundEffect=84, RightAngleRampPart=1, RigidConstraint=135, RobloxPluginGuiService=46, RocketPropulsion=14, RodConstraint=90, RopeConstraint=89, ScreenGui=47, Script=6, ScrollingFrame=48, Seat=35, SelectionBox=54, SelectionPartLasso=57, SelectionPointLasso=57, SelectionSphere=54, ServerScriptService=71, ServerStorage=69, SessionStorage=77, Shirt=43, ShirtGraphic=40, SkateboardPlatform=35, Sky=28, SlidingBallConstraint=88, Smoke=59, Snap=34, Sound=11, SoundGroup=85, SoundService=31, Sparkles=42, SpawnLocation=25, SpecialMesh=8, SphereHandleAdornment=112, SpotLight=13, SpringConstraint=91, StandalonePluginScripts=78, StarterCharacterScripts=78, StarterGear=20, StarterGui=46, StarterPack=20, StarterPlayer=79, StarterPlayerScripts=78, Status=2, StringValue=4, SunRaysEffect=83, SurfaceAppearance=10, SurfaceGui=64, SurfaceGuiBase=64, SurfaceLight=13, SurfaceSelection=55, Team=24, Teams=23, Terrain=65, TerrainDetail=144, TerrainRegion=65, TestService=68, TextBox=51, TextButton=51, TextChannel=140, TextChatCommand=138, TextChatService=143, TextDocument=6, TextLabel=50, TextSource=139, Texture=10, Tool=17, Torque=103, TorsionSpringConstraint=125, TouchTransmitter=37, Trail=93, TremoloSoundEffect=84, TrussPart=1, UIAspectRatioConstraint=26, UIBlur=26, UICorner=26, UIDragDetector=41, UIFlexItem=26, UIGradient=26, UIGridLayout=26, UIListLayout=26, UIPadding=26, UIPageLayout=26, UIScale=26, UIShadow=26, UISizeConstraint=26, UIStroke=26, UITableLayout=26, UITextSizeConstraint=26, UnionOperation=73, UniversalConstraint=123, UnreliableRemoteEvent=75, ValueBase=4, Vector3Value=4, VectorForce=102, VehicleSeat=35, VideoDisplay=11, VideoFrame=120, VideoPlayer=11, ViewportFrame=52, VoiceChatService=136, WedgePart=1, Weld=34, WeldConstraint=94, Wire=11, WireframeHandleAdornment=113, Workspace=19, WorldModel=19, WrapDeformer=127, WrapLayer=126, WrapTarget=127}
         local function imgIndexOf(inst)
@@ -14828,9 +14603,6 @@ do
             return tostring(v)
         end
 
-        -- =================================================================
-        --  SISTEMA DE JANELAS (cada ferramenta abre a sua)
-        -- =================================================================
         local wins, zTop = {}, 40
         local function uiScale()
             return math.clamp(Win._viewport().Y / 600, 0.55, 1.3)
@@ -14929,7 +14701,6 @@ do
                 end
                 W.fit()
             end
-            -- maximizar = ocupar a altura toda da tela; de novo = volta ao tamanho de antes
             function W.toggleMax()
                 if W.maxed then
                     W.w, W.h, W.pos.x, W.pos.y = W.maxed[1], W.maxed[2], W.maxed[3], W.maxed[4]
@@ -14959,7 +14730,6 @@ do
                 W.setMin(not W.minimized)
             end)
             maxB.MouseButton1Click:Connect(W.toggleMax)
-            -- toque duplo no título = maximizar / restaurar (igual janela do Windows)
             local lastTitleTap = 0
             tb.InputBegan:Connect(function(input)
                 local t = input.UserInputType
@@ -14986,7 +14756,6 @@ do
                     X.saveLayout()
                 end
             end)
-            -- alça de redimensionar (canto inferior direito)
             local grip = mk("TextButton", {
                 AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, 0, 1, 0), Size = UDim2.fromOffset(22, 22),
                 BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 20,
@@ -15029,7 +14798,6 @@ do
                 Win.PressEffect(minB, minB, false)
                 Win.PressEffect(maxB, maxB, false)
             end
-            -- subtítulo cinza logo depois do título (ex.: "Properties - Part")
             local function placeSub()
                 W.sub.Position = UDim2.fromOffset(16 + W.title.AbsoluteSize.X / math.max(W.scale.Scale, 0.01), 0)
             end
@@ -15038,7 +14806,6 @@ do
             return W
         end
 
-        -- caixa de busca no topo de uma janela
         local function searchField(parent, placeholder)
             local box = mk("Frame", {
                 Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 0, 28), BackgroundColor3 = C.INPUT, ZIndex = 3,
@@ -15065,10 +14832,7 @@ do
             }, parent)
         end
 
-        -- =================================================================
-        --  EXPLORER
-        -- =================================================================
-        local WE = makeWindow("Explorer", "Explorer", 300, 2000) -- 2000 = usa a altura toda da tela
+        local WE = makeWindow("Explorer", "Explorer", 300, 2000)
         local search = searchField(WE.body, "Search workspace  (c:Part = por classe)")
         local tree = scroller(WE.body, 40)
         local busyLbl = T(WE.body, "Buscando...", {
@@ -15082,7 +14846,7 @@ do
         local rows = {}
         local dirty = true
         local searchResults = nil
-        local searchCollapsed = setmetatable({}, {__mode = "k"}) -- nós recolhidos dentro do resultado da busca
+        local searchCollapsed = setmetatable({}, {__mode = "k"})
 
         local function unwatch(inst)
             local w = watch[inst]
@@ -15118,11 +14882,9 @@ do
             dirty = true
         end
 
-        -- como no Studio: a raiz são os serviços (sem o nó "game")
         local function rebuild()
             rows = {}
             if searchResults then
-                -- árvore filtrada: só os resultados + todos os pais deles, já abertos (igual ao Dex)
                 local isHit, include = {}, {}
                 for _, inst in ipairs(searchResults) do
                     if alive(inst) then
@@ -15197,8 +14959,6 @@ do
                 TextXAlignment = Enum.TextXAlignment.Center, TextSize = 15, Font = FONT_SB, TextColor3 = C.SUB, ZIndex = 6,
             })
             local icon = T(r, "", {Size = UDim2.fromOffset(22, TREE_H), TextSize = 15, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 5})
-            -- Ícones desenhados localmente: não dependem de ClassImages/asset externo.
-            -- Pastas usam desenho de pasta; serviços/classes usam os tiles coloridos da referência.
             local ibox = mk("Frame", {
                 AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 26, 0.5, 0), Size = UDim2.fromOffset(20, 18),
                 BackgroundTransparency = 1, ZIndex = 5,
@@ -15229,7 +14989,6 @@ do
                 BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Fit, Visible = false, ZIndex = 6,
             }, ibox)
             local name = T(r, "", {Size = UDim2.new(1, -60, 1, 0), TextSize = 15, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5})
-            -- botão "⋯" (aparece na linha selecionada) abre o menu de contexto
             local more = mk("TextButton", {
                 AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(30, TREE_H),
                 BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Visible = false, ZIndex = 6,
@@ -15258,7 +15017,6 @@ do
             r.MouseButton2Click:Connect(function()
                 menuHere(UserInputService:GetMouseLocation())
             end)
-            -- segurar o dedo ~0,45 s em cima da linha = menu de contexto
             r.InputBegan:Connect(function(input)
                 if input.UserInputType ~= Enum.UserInputType.Touch then
                     return
@@ -15303,7 +15061,6 @@ do
                     ui.suppress = false
                     return
                 end
-                -- Ctrl+clique (PC): adiciona/tira da seleção, como no Studio
                 if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl) then
                     if selection[row.inst] and row.inst ~= selected then
                         selection[row.inst] = nil
@@ -15313,7 +15070,6 @@ do
                     end
                     return
                 end
-                -- 1 toque = seleciona · 2 toques rápidos = abre/fecha (como no Studio)
                 local now = os.clock()
                 local lt = X.lastTap
                 if lt and lt.inst == row.inst and now - lt.t < 0.4 then
@@ -15363,7 +15119,6 @@ do
                 pool[#pool + 1] = makeRowUI()
             end
             tree.CanvasSize = UDim2.fromOffset(0, #rows * TREE_H + 8)
-            -- CanvasPosition vem em pixels já encolhidos pelo UIScale
             local first = math.max(1, math.floor(tree.CanvasPosition.Y / (TREE_H * s)) + 1)
             for i, ui in ipairs(pool) do
                 local idx = first + i - 1
@@ -15459,7 +15214,6 @@ do
             S_select(inst)
         end
 
-        -- busca por nome no jogo todo
         local searchToken = 0
         local function runSearch()
             searchToken = searchToken + 1
@@ -15471,7 +15225,6 @@ do
                 dirty = true
                 return
             end
-            -- "c:Part" busca por classe (IsA), igual ao filtro do Studio
             local byClass = q:match("^c:%s*(.+)$")
             local classQ = byClass and (search.Text:match("^[cC]:%s*(.+)$")) or nil
             busyLbl.Visible = true
@@ -15536,9 +15289,6 @@ do
             end)
         end)
 
-        -- =================================================================
-        --  PROPERTIES (categorias como no Studio)
-        -- =================================================================
         local WP = makeWindow("Properties", "Properties", 300, 360)
         local psearch = searchField(WP.body, "Search properties")
         local plist = scroller(WP.body, 40)
@@ -15590,7 +15340,7 @@ do
             end
             local isInst = typeof(v) == "Instance"
             if isInst and not INSTANCE_PROPS[p] then
-                return false -- era um filho com esse nome, não a propriedade
+                return false
             end
             if v == nil and not INSTANCE_PROPS[p] then
                 return false
@@ -15620,7 +15370,6 @@ do
                         items[#items + 1] = {"Mass", mass}
                     end
                     if not light then
-                        -- contar descendentes do Workspace é pesado: só na montagem, não a cada 0,6 s
                         items[#items + 1] = {"Children", #kidsOf(inst)}
                         local okD, d = pcall(function()
                             return #inst:GetDescendants()
@@ -15665,7 +15414,7 @@ do
         local function setValueUI(cell, v, ro)
             cell.v = v
             if cell.editing then
-                return -- não atrapalha quem está digitando
+                return
             end
             local t = typeof(v)
             if cell.chk then
@@ -15718,7 +15467,6 @@ do
             cell.ro = ro
             cell.key, cell.cat, cell.row = key, cat, r
             if cat then
-                -- toque na coluna do valor = editar (somente no seu cliente)
                 local hit = mk("TextButton", {
                     Position = UDim2.new(0.55, 0, 0, 0), Size = UDim2.new(0.45, 0, 1, 0), BackgroundTransparency = 1,
                     Text = "", AutoButtonColor = false, ZIndex = 8,
@@ -15739,7 +15487,6 @@ do
                     end
                 end
                 hit.MouseButton2Click:Connect(copyValue)
-                -- segurar o dedo no valor = copiar
                 hit.InputBegan:Connect(function(input)
                     if input.UserInputType ~= Enum.UserInputType.Touch then
                         return
@@ -15824,7 +15571,6 @@ do
                     })
                 end
             else
-                -- só atualiza os valores (posição, vida etc. mudam ao vivo)
                 for _, cat in ipairs(data) do
                     for _, kv in ipairs(cat[2]) do
                         local cell = pvals[cat[1] .. "." .. kv[1]]
@@ -15839,12 +15585,6 @@ do
             fillProps(true)
         end)
 
-        -- =================================================================
-        --  SCRIPTS
-        --  1 clique  = seleciona o script (e marca no Explorer, sem abrir a janela dele)
-        --  2 cliques = abre o editor com o código, se o ambiente liberar o Source
-        --  segurar / botão direito = localizar no Explorer (abre a janela do Explorer)
-        -- =================================================================
         local WS = makeWindow("Scripts", "Scripts", 320, 380)
         local ssearch = searchField(WS.body, "Search scripts")
         local slist = scroller(WS.body, 40)
@@ -15852,14 +15592,13 @@ do
         new("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder}, slist)
         local scriptCache, scanningScripts = nil, false
         local SC = {selected = nil, lastTap = nil, dirty = false, rows = {}, known = setmetatable({}, {__mode = "k"})}
-        local SV = {} -- editor de script (montado mais abaixo, em setupScriptEditor)
+        local SV = {}
         local function isScript(d)
             local ok, r = pcall(function()
                 return d:IsA("LuaSourceContainer")
             end)
             return ok and r
         end
-        -- seleciona na lista (e no Explorer, sem abrir a janela dele)
         SC.select = function(sc)
             local old = SC.rows[SC.selected]
             if old and old.Parent then
@@ -15884,7 +15623,6 @@ do
                 T(slist, "Procurando scripts...", {Size = UDim2.new(1, 0, 0, 34), TextSize = 15, TextColor3 = C.DIM, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 4})
                 return
             end
-            -- busca por nome OU caminho; "c:LocalScript" filtra pela classe
             local raw = ssearch.Text or ""
             local q = string.lower(raw)
             local classQ = q:match("^c:%s*(.+)$")
@@ -15927,8 +15665,6 @@ do
                                 suppress = false
                                 return
                             end
-                            -- 2 toques rápidos no MESMO script = abrir; 1 toque = só selecionar.
-                            -- Abrir também mantém a seleção, então as duas ações nunca brigam.
                             local now = os.clock()
                             local lt = SC.lastTap
                             if lt and lt.inst == sc and now - lt.t < 0.4 then
@@ -16004,7 +15740,6 @@ do
                 drawScripts()
             end)
         end
-        -- lista atualiza sozinha quando scripts entram, saem ou mudam de nome
         track(game.DescendantAdded:Connect(function(d)
             if scriptCache and isScript(d) and not SC.known[d] and #scriptCache < 3000 then
                 SC.known[d] = true
@@ -16027,7 +15762,6 @@ do
                 accS = 0
                 if scriptCache and WS.isOpen() and not WS.minimized then
                     if SC.dirty then
-                        -- tira da memória os que saíram do jogo
                         local keep = {}
                         for _, sc in ipairs(scriptCache) do
                             if alive(sc) then
@@ -16062,15 +15796,8 @@ do
             end
         end
 
-        -- =================================================================
-        --  EDITOR DE SCRIPT (abre com 2 cliques na lista Scripts)
-        --  • Mostra só o código que o ambiente libera (propriedade Source). Não usa decompilador
-        --    e não tenta contornar permissões: se não vier nada, mostra uma mensagem clara.
-        --  • A edição é um RASCUNHO LOCAL: fica só nesta janela e nunca é gravada no script do jogo.
-        --  • Nada aqui executa código ou dispara eventos.
-        -- =================================================================
         local setupScriptEditor = function()
-            local MAX_EDIT = 200000 -- acima disso o texto aparece só para leitura (desempenho)
+            local MAX_EDIT = 200000
             local MAX_TABS = 12
             local W = makeWindow("ScriptEditor", "Script", 440, 480)
             do
@@ -16078,23 +15805,20 @@ do
                 W.pos.x, W.pos.y = vp.X * 0.5 - 220 * math.clamp(vp.Y / 600, 0.55, 1.3), 40
             end
             local tabs, cur = {}, nil
-            local drafts = setmetatable({}, {__mode = "k"}) -- rascunho continua se fechar e abrir de novo
+            local drafts = setmetatable({}, {__mode = "k"})
             local lastSel = nil
             local symbolsOpen = false
 
-            -- abas
             local tabBar = mk("ScrollingFrame", {
                 Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = C.TITLE, BackgroundTransparency = 0.3, ScrollBarThickness = 2,
                 ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(),
                 ZIndex = 3,
             }, W.body)
             new("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder}, tabBar)
-            -- nome / classe / caminho
             local info = mk("Frame", {Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, ZIndex = 3}, W.body)
             local infoName = T(info, "", {Position = UDim2.fromOffset(8, 1), Size = UDim2.new(1, -16, 0, 18), Font = FONT_SB, TextSize = 16, RichText = true, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4})
             local infoPath = T(info, "", {Position = UDim2.fromOffset(8, 18), Size = UDim2.new(1, -16, 0, 16), TextSize = 14, TextColor3 = C.DIM, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4})
             line(info, {AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 1), ZIndex = 4})
-            -- barra de ferramentas
             local tools = mk("ScrollingFrame", {
                 Position = UDim2.fromOffset(0, 66), Size = UDim2.new(1, 0, 0, 30), BackgroundTransparency = 1, ScrollBarThickness = 2,
                 ScrollingDirection = Enum.ScrollingDirection.X, AutomaticCanvasSize = Enum.AutomaticSize.X, CanvasSize = UDim2.new(),
@@ -16118,7 +15842,6 @@ do
             local bLocate = toolBtn(5, "📍 Explorer")
             local bReset = toolBtn(6, "↺ Descartar rascunho")
 
-            -- área do código: números das linhas + caixa de texto (rolam juntos)
             local area = mk("Frame", {
                 Position = UDim2.fromOffset(0, 98), Size = UDim2.new(1, 0, 1, -120), BackgroundColor3 = C.INPUT, ZIndex = 3,
             }, W.body)
@@ -16141,13 +15864,11 @@ do
                 TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, MultiLine = true,
                 ClearTextOnFocus = false, TextEditable = true, TextWrapped = false, ZIndex = 5,
             }, codeScroll)
-            -- mensagem quando o código não está acessível
             local msg = T(area, "", {
                 AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.new(1, -40, 0, 0),
                 AutomaticSize = Enum.AutomaticSize.Y, TextWrapped = true, TextSize = 16, TextColor3 = C.SUB, RichText = true,
                 TextXAlignment = Enum.TextXAlignment.Center, Visible = false, ZIndex = 6,
             })
-            -- painel de símbolos (por cima, à direita)
             local sym = mk("ScrollingFrame", {
                 AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.new(0.55, 0, 1, 0),
                 BackgroundColor3 = C.PANEL, BackgroundTransparency = 0.04, ScrollBarThickness = 4, AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -16155,7 +15876,6 @@ do
             }, area)
             stroke(sym, C.EDGE, 1)
             new("UIListLayout", {SortOrder = Enum.SortOrder.LayoutOrder}, sym)
-            -- barra de status
             local status = T(W.body, "", {
                 AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -2), Size = UDim2.new(1, -16, 0, 18), TextSize = 13,
                 TextColor3 = C.DIM, TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4,
@@ -16195,7 +15915,6 @@ do
                 status.TextColor3 = mod and C.NUM or C.DIM
             end
 
-            -- lê o código SÓ pelo Source (sem decompilar, sem contornar permissão)
             local function readSource(inst)
                 local ok, src = pcall(function()
                     return inst.Source
@@ -16211,7 +15930,6 @@ do
 
             local renderTabs
             local function showTab(i)
-                -- guarda o rascunho da aba que estava aberta
                 local prev = tabs[cur]
                 if prev and prev.src and not prev.readOnly then
                     local t = editor.Text
@@ -16288,7 +16006,6 @@ do
                         Size = UDim2.fromOffset(22, 26), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 6,
                     }, b)
                     drawX(x, 9, C.SUB)
-                    -- o "x" fica logo depois do nome
                     lbl:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
                         local sc = math.max(W.scale.Scale, 0.01)
                         x.Position = UDim2.fromOffset(10 + lbl.AbsoluteSize.X / sc, 0)
@@ -16329,7 +16046,6 @@ do
                 showTab(#tabs)
             end
 
-            -- edição local: guarda o rascunho e atualiza os números das linhas
             local editToken = 0
             editor:GetPropertyChangedSignal("Text"):Connect(function()
                 local tab = tabs[cur]
@@ -16352,7 +16068,6 @@ do
                     paintStatus()
                 end)
             end)
-            -- guarda a última seleção (no celular o botão tira o foco da caixa antes do clique)
             local function recordSel()
                 local a, b = editor.SelectionStart, editor.CursorPosition
                 if a and b and a > 0 and b > 0 and a ~= b then
@@ -16443,8 +16158,6 @@ do
                 end
             end)
 
-            -- ---------- símbolos e relacionados ----------
-            -- Resolve o caminho de um require(...) andando na árvore. NÃO executa nada.
             local function resolvePath(expr, base)
                 expr = expr:gsub("^%s+", ""):gsub("%s+$", "")
                 local node, rest
@@ -16541,7 +16254,7 @@ do
                     return
                 end
                 local s = math.max(W.scale.Scale, 0.01)
-                local lineH = editor.AbsoluteSize.Y / n -- pixels já com a escala
+                local lineH = editor.AbsoluteSize.Y / n
                 codeScroll.CanvasPosition = Vector2.new(0, math.max(0, (ln - 4) * lineH))
                 lineMark.Position = UDim2.fromOffset(0, 4 + (ln - 1) * (lineH / s))
                 lineMark.Size = UDim2.new(1, 0, 0, lineH / s)
@@ -16585,7 +16298,6 @@ do
                     order = order + 1
                     return order
                 end
-                -- relacionados: scripts no mesmo lugar e dentro dele (funciona mesmo sem código)
                 local related, seen = {}, {[tab.inst] = true}
                 local par = parentOf(tab.inst)
                 for _, k in ipairs(par and kidsOf(par) or {}) do
@@ -16656,7 +16368,6 @@ do
                 end
             end)
 
-            -- nome/caminho do script aberto se atualizam sozinhos (renomeado, movido, removido)
             local accE = 0
             track(RunService.Heartbeat:Connect(function(dt)
                 accE = accE + dt
@@ -16683,9 +16394,6 @@ do
         end
         setupScriptEditor()
 
-        -- =================================================================
-        --  ANALYSIS
-        -- =================================================================
         local WA = makeWindow("Analysis", "Analysis", 320, 420)
         local alist = scroller(WA.body, 0)
         alist.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -16793,7 +16501,6 @@ do
             end
         end
 
-        -- ---------- seleção ----------
         S_select = function(inst, keepSet)
             selected = inst
             if not keepSet then
@@ -16818,11 +16525,6 @@ do
             end)
         end
 
-        -- =================================================================
-        --  FERRAMENTAS: menu de contexto, edição de propriedades, desfazer,
-        --  diálogos, inserir objeto, 3D Preview, View Object e atalhos (PC).
-        --  Tudo roda só no SEU cliente.
-        -- =================================================================
         local setupTools = function()
             local LP = Players.LocalPlayer
             local clipboard = {}
@@ -16864,7 +16566,6 @@ do
                 end
             end
 
-            -- ---------- desfazer ----------
             X.pushUndo = function(label, fn)
                 undoStack[#undoStack + 1] = {label = label, fn = fn}
                 if #undoStack > 40 then
@@ -16882,7 +16583,6 @@ do
                 refreshAll()
             end
 
-            -- ---------- camada de pop-ups (menu, listas, diálogos) ----------
             local popLayer = mk("TextButton", {
                 Name = "RN_StudioPopups", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "",
                 AutoButtonColor = false, Visible = false, ZIndex = POPZ,
@@ -16923,7 +16623,6 @@ do
                 end)
             end
 
-            -- diálogo com caixa de texto (renomear, copiar texto, etc.)
             X.prompt = function(title, text, okLabel, onOk, hint)
                 local f = popFrame(300)
                 f.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -16978,7 +16677,6 @@ do
                 end)
             end
 
-            -- copiar para a área de transferência (ou mostra o texto para copiar na mão)
             X.copyText = function(text, what)
                 local fn = (type(setclipboard) == "function" and setclipboard) or (type(toclipboard) == "function" and toclipboard) or nil
                 if fn and pcall(fn, text) then
@@ -17010,7 +16708,6 @@ do
                 return "nil --[[fora do jogo]] " .. table.concat(parts)
             end
 
-            -- ---------- ações ----------
             local A = {}
             local function softDelete(list, label)
                 local back = {}
@@ -17278,8 +16975,6 @@ do
                 end
             end
 
-            -- ---------- Teleport To ----------
-            -- Move o personagem local até a posição do objeto selecionado no Explorer.
             local function teleportCFrameOf(inst)
                 if not inst then
                     return nil
@@ -17336,7 +17031,6 @@ do
                 end
             end
 
-            -- ---------- Inserir objeto ----------
             local INSERT_CLASSES = {
                 "Part", "Model", "Folder", "WedgePart", "CornerWedgePart", "TrussPart", "Seat", "SpawnLocation", "Attachment",
                 "PointLight", "SpotLight", "SurfaceLight", "Sound", "ProximityPrompt", "ClickDetector", "Highlight",
@@ -17426,7 +17120,6 @@ do
                 draw()
             end
 
-            -- ---------- 3D Preview ----------
             local WV = makeWindow("Preview", "3D Preview", 280, 300)
             do
                 local vp = Win._viewport()
@@ -17523,7 +17216,6 @@ do
                 end
             end))
 
-            -- ---------- edição de propriedades ----------
             local function nums(txt)
                 local out = {}
                 for n in txt:gmatch("-?%d*%.?%d+") do
@@ -17592,7 +17284,6 @@ do
                 UDim2 = true, UDim = true, CFrame = true,
             }
 
-            -- lista de opções (Enum) perto da célula
             local function pickEnum(cell, items, current, onPick)
                 local f = popFrame(200)
                 local a = cell.row.AbsolutePosition
@@ -17701,9 +17392,6 @@ do
                 box:CaptureFocus()
             end
 
-            -- ---------- menu de contexto (compacto) ----------
-            -- Topo: nome do item + barra de ícones com as ações mais usadas.
-            -- Meio: poucas linhas. O resto fica no submenu "Mais".
             local showKeys = UserInputService.KeyboardEnabled and not UserInputService.TouchEnabled
             X.openMenu = function(inst, pos, page)
                 local f = popFrame(236)
@@ -17765,7 +17453,6 @@ do
                     n = n + 1
                 end
 
-                -- cabeçalho: ícone + nome + classe (e quantos estão selecionados)
                 local head = mk("Frame", {Size = UDim2.new(1, 0, 0, 28), BackgroundColor3 = C.TITLE, LayoutOrder = nextO(), ZIndex = 3}, f)
                 T(head, iconRich(inst) .. " " .. esc(nameOf(inst)) .. '  <font color="#8A8A8A" size="13">' .. classOf(inst)
                     .. (n > 1 and (" · " .. n .. " selecionados") or "") .. "</font>", {
@@ -17802,8 +17489,6 @@ do
                     return
                 end
 
-                -- ---------- informações de interação (só para Prompt / ClickDetector / Toque) ----------
-                -- Mostra os dados do objeto e a sua distância até ele. Não aciona nada.
                 local cls = classOf(inst)
                 local INTER = {ProximityPrompt = true, ClickDetector = true, TouchTransmitter = true}
                 local function getP(o, p)
@@ -17882,7 +17567,6 @@ do
                         end
                     end
                 else
-                    -- objeto que CONTÉM prompts/clicks/toques: mostra quantos e deixa ir até eles
                     local found, counts = {}, {ProximityPrompt = 0, ClickDetector = 0, TouchTransmitter = 0}
                     local okD, desc = pcall(function()
                         return inst:GetDescendants()
@@ -17916,7 +17600,6 @@ do
                     end
                 end
 
-                -- barra de ícones (ações mais usadas)
                 local quick = mk("Frame", {Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, LayoutOrder = nextO(), ZIndex = 3}, f)
                 padding(quick, 4, 4, 4, 2)
                 new("UIGridLayout", {CellSize = UDim2.new(1 / 6, -2, 1, 0), CellPadding = UDim2.fromOffset(2, 0), SortOrder = Enum.SortOrder.LayoutOrder}, quick)
@@ -17991,7 +17674,6 @@ do
                 placeAt(f, pos)
             end
 
-            -- ---------- atalhos de teclado (PC, com o Explorer aberto) ----------
             track(UserInputService.InputBegan:Connect(function(input, gp)
                 if gp or input.UserInputType ~= Enum.UserInputType.Keyboard or not WE.isOpen() then
                     return
@@ -18048,7 +17730,6 @@ do
         end
         setupTools()
 
-        -- posições iniciais: Explorer à direita, Properties à esquerda, o resto no meio
         local LAYOUT_KEY = "explorer_layout"
         local savedLayout = (type(Win.Saved) == "table" and type(Win.Saved[LAYOUT_KEY]) == "table") and Win.Saved[LAYOUT_KEY] or {}
         do
@@ -18058,7 +17739,6 @@ do
             WP.pos.x, WP.pos.y = 12, math.max(64, vp.Y * 0.32)
             WS.pos.x, WS.pos.y = vp.X * 0.5 - 160 * s, 70
             WA.pos.x, WA.pos.y = vp.X * 0.5 - 160 * s + 24, 90
-            -- layout salvo da última vez (posição em fração da tela, para funcionar em qualquer resolução)
             for k, W in pairs(wins) do
                 local L = savedLayout[k]
                 if type(L) == "table" and tonumber(L[1]) and tonumber(L[2]) then
@@ -18066,7 +17746,7 @@ do
                     W.w = math.clamp(tonumber(L[3]) or W.w, 220, 1000)
                     W.h = math.clamp(tonumber(L[4]) or W.h, 140, 2000)
                     if k == "Explorer" and tonumber(L[4]) == 520 then
-                        W.h = 2000 -- altura antiga (baixa) salva antes: passa a usar a tela toda
+                        W.h = 2000
                     end
                 end
             end
@@ -18110,7 +17790,6 @@ do
             end
         end))
 
-        -- laço: árvore e valores ao vivo
         local acc = 0
         track(RunService.Heartbeat:Connect(function(dt)
             acc = acc + dt
@@ -18127,10 +17806,6 @@ do
             end
         end))
 
-        -- =================================================================
-        --  MENU FLUTUANTE: botão redondo → barra de ferramentas (estilo Studio)
-        --  "Click part to select" usa o mesmo jeito do Seletor de objeto (Win.PickAt).
-        -- =================================================================
         local api = (function()
             local selectMode = false
             local opts = {outline = true, info = true, hideWindows = false, exactPart = false}
@@ -18161,7 +17836,6 @@ do
             bar(chev, 11, 3, -45, C.TEXT, -3.5, 1)
             bar(chev, 11, 3, 45, C.TEXT, 3.5, 1)
 
-            -- barra de ferramentas
             local panel = mk("Frame", {
                 Size = UDim2.fromOffset(0, 0), AutomaticSize = Enum.AutomaticSize.XY, BackgroundColor3 = C.WIN,
                 Visible = false, ZIndex = 2,
@@ -18184,7 +17858,6 @@ do
                 FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder,
             }, toolbar)
 
-            -- ícones da barra (desenhados, como os do Studio)
             local TICON = {}
             TICON.Explorer = function(h)
                 local g = mk("Frame", {Position = UDim2.fromOffset(2, 1), Size = UDim2.fromOffset(6, 6), BackgroundColor3 = Color3.fromRGB(40, 200, 90), ZIndex = 6}, h)
@@ -18267,7 +17940,6 @@ do
                 tools[key] = {btn = b, under = under}
             end
 
-            -- configurações (abre embaixo da barra)
             local sett = mk("Frame", {
                 Size = UDim2.fromOffset(BAR_W, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 2,
                 Visible = false, ZIndex = 3,
@@ -18308,7 +17980,6 @@ do
                 end)
             end
 
-            -- cartão de info (aparece quando não há janelas abertas)
             local card = mk("TextButton", {
                 Size = UDim2.fromOffset(250, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = C.WIN, Text = "",
                 AutoButtonColor = false, Visible = false, ZIndex = 2,
@@ -18430,7 +18101,6 @@ do
                 end
                 paintToolbar()
             end
-            -- marquinha no ponto tocado (mostra onde o toque contou) + "1/3" quando há vários objetos ali
             local function tapMarker(pos, text)
                 local inset = game:GetService("GuiService"):GetGuiInset()
                 local m = mk("Frame", {
@@ -18453,7 +18123,6 @@ do
                 end)
             end
 
-            -- Tocar de novo no mesmo lugar (em até 4 s) passa para o próximo objeto que está ali.
             local picking = false
             local cycle = nil
             local function pickAt(pos)
@@ -18593,8 +18262,6 @@ do
                 pill.Visible = v
                 if v then
                     if not anyWindowOpen() then
-                        -- abre só o Explorer; Properties, Scripts e Analysis começam fechados
-                        -- (abra pela barra do botão redondo ou pelo menu do item)
                         WE.setOpen(true)
                     end
                 else
@@ -18636,7 +18303,6 @@ do
             return api
         end)()
 
-        -- estado inicial: serviços fechados e Workspace selecionado (como no Studio)
         rebuild()
         S_select(workspace)
         ENVX.__RNExplorer = api
@@ -18649,7 +18315,6 @@ do
     ex:AddButton({Name = "Abrir Explorer (estilo Studio)", Callback = function()
         local env = (getgenv and getgenv()) or _G
         local function cleanup()
-            -- remove restos de uma tentativa que falhou (botão redondo / janelas escondidas)
             pcall(function()
                 local c = env.__RNExplorer
                 if c and c.Unload then
@@ -22102,9 +21767,6 @@ do
     end)
 end
 
--- ============================================================
--- FASE 1 (1/2): Anti-AFK com intervalo aleatório  |  Modo Batata
--- ============================================================
 do
     local VirtualUser
     pcall(function()
@@ -22327,7 +21989,6 @@ do
         end
     end))
 
-    -- observa a config (o toggle ligado vindo do arquivo salvo não dispara callback)
     task.spawn(function()
         local appliedSig = nil
         while Win:IsAlive() do
