@@ -12450,10 +12450,13 @@ do
         local CFG = {
         	MaxCalls = 30,
         	MaxRemotes = 400,
-        	RateCap = 60,
-        	UIInterval = 0.1,
-        	MaxRender = 6000,
+        	RateCap = 20,
+        	UIInterval = 0.2,
+        	DetailInterval = 0.5,
+        	MaxRender = 3000,
         	LogBlocked = true,
+        	IncomingOnDemand = true,
+        	ScanChunk = 400,
         }
 
         local State = {
@@ -12736,7 +12739,7 @@ do
         	end
 
         	while i <= len do
-        		if size > 11000 then
+        		if size > 7000 then
         			push(nil, sub(src, i, i + 2500) .. "\n-- ... (sem cor)")
         			break
         		end
@@ -12774,8 +12777,8 @@ do
         	end
 
         	local res = concat(out)
-        	if #res > 15500 then
-        		res = richEsc(sub(src, 1, 8000))
+        	if #res > 10500 then
+        		res = richEsc(sub(src, 1, 3000))
         	end
         	return res
         end
@@ -12852,6 +12855,7 @@ do
 
         local function push(e, call)
         	local calls = e.Calls
+        	call.Id = e.Count
         	calls[#calls + 1] = call
         	if #calls > CFG.MaxCalls then table.remove(calls, 1) end
         	e.Last = call
@@ -12874,9 +12878,10 @@ do
         		return false
         	end
 
-        	local scr = getcallingscript()
-        	if State.HidePM and IsBindable[class] and fromPlayerModule(scr) then
-        		return false
+        	local scr
+        	if State.HidePM and IsBindable[class] then
+        		scr = getcallingscript()
+        		if fromPlayerModule(scr) then return false end
         	end
 
         	e = e or newEntry(self, class)
@@ -12894,7 +12899,7 @@ do
         		return false
         	end
 
-        	local call = makeCall(method, exec, scr, false, ...)
+        	local call = makeCall(method, exec, scr or getcallingscript(), false, ...)
         	push(e, call)
         	return false, call
         end
@@ -13226,14 +13231,14 @@ do
         	w[2] += 1
 
         	local texts, n = false, 0
-        	if w[2] <= 60 then
+        	if w[2] <= 20 then
         		local a = pack(...)
         		n = a.n
         		texts = {}
         		for i = 1, n do
         			local ok, s = pcall(serialize, a[i])
         			if not ok then s = "nil" end
-        			if #s > 20000 then s = sub(s, 1, 20000) end
+        			if #s > 8000 then s = sub(s, 1, 8000) end
         			texts[i] = s
         		end
         	end
@@ -13351,7 +13356,7 @@ do
         		end
 
         		local function onInstance(inst)
-        			if typeof(inst) == "Instance" and not inst:IsA("Actor") then return end
+        			if typeof(inst) == "Instance" and inst.ClassName ~= "Actor" then return end
         			task.spawn(hookActor, inst)
         		end
 
@@ -13425,7 +13430,7 @@ do
         	if class == "RemoteEvent" or class == "UnreliableRemoteEvent" then
         		if InConns[inst] then return end
         		local conn = inst.OnClientEvent:Connect(function(...)
-        			if Alive then pcall(onIncoming, inst, class, ...) end
+        			if Alive and not State.Paused then pcall(onIncoming, inst, class, ...) end
         		end)
         		InConns[inst] = conn
         		InList[#InList + 1] = conn
@@ -13439,668 +13444,969 @@ do
         	end
         end
 
-        task.spawn(function()
-        	local list = game:GetDescendants()
-        	for i = 1, #list do
-        		if not Alive then return end
-        		pcall(hookIncoming, list[i])
-        		if i % 3000 == 0 then task.wait() end
-        	end
-        end)
-        connect(game.DescendantAdded, function(inst)
-        	pcall(hookIncoming, inst)
-        end)
+        local HookClasses = { RemoteEvent = true, UnreliableRemoteEvent = true, RemoteFunction = true }
+        local IncomingOn = false
+        local function startIncoming()
+        	if IncomingOn then return end
+        	IncomingOn = true
+        	task.spawn(function()
+        		local list = game:GetDescendants()
+        		for i = 1, #list do
+        			if not Alive then return end
+        			local inst = list[i]
+        			if HookClasses[inst.ClassName] then pcall(hookIncoming, inst) end
+        			if i % CFG.ScanChunk == 0 then task.wait() end
+        		end
+        	end)
+        	connect(game.DescendantAdded, function(inst)
+        		if HookClasses[inst.ClassName] then pcall(hookIncoming, inst) end
+        	end)
+        end
+        if not CFG.IncomingOnDemand then startIncoming() end
 
         local C = {
-        	bg = Color3.fromRGB(12, 12, 15),
-        	panel = Color3.fromRGB(19, 19, 24),
-        	raised = Color3.fromRGB(30, 30, 38),
-        	stroke = Color3.fromRGB(44, 44, 56),
-        	text = Color3.fromRGB(228, 228, 236),
-        	dim = Color3.fromRGB(135, 135, 152),
-        	accent = Color3.fromRGB(88, 140, 255),
-        	red = Color3.fromRGB(255, 92, 92),
-        	orange = Color3.fromRGB(255, 170, 60),
+            bg = Color3.fromRGB(17, 23, 34), top = Color3.fromRGB(25, 33, 45),
+            side = Color3.fromRGB(21, 28, 39), panel = Color3.fromRGB(27, 36, 50),
+            raised = Color3.fromRGB(35, 47, 63), line = Color3.fromRGB(48, 59, 75),
+            text = Color3.fromRGB(234, 240, 247), muted = Color3.fromRGB(145, 160, 178),
+            blue = Color3.fromRGB(81, 139, 220), blueDark = Color3.fromRGB(45, 86, 141),
+            amberDark = Color3.fromRGB(150, 98, 36), redDark = Color3.fromRGB(140, 48, 52),
+            field = Color3.fromRGB(16, 24, 36), code = Color3.fromRGB(17, 26, 38),
+            red = Color3.fromRGB(255, 92, 92), amber = Color3.fromRGB(242, 193, 124),
         }
         local ClassColor = {
-        	RemoteEvent = Color3.fromRGB(88, 150, 255),
-        	UnreliableRemoteEvent = Color3.fromRGB(160, 120, 255),
-        	RemoteFunction = Color3.fromRGB(255, 170, 60),
-        	BindableEvent = Color3.fromRGB(80, 200, 140),
-        	BindableFunction = Color3.fromRGB(235, 100, 165),
+            RemoteEvent = Color3.fromRGB(88, 150, 255),
+            UnreliableRemoteEvent = Color3.fromRGB(160, 120, 255),
+            RemoteFunction = Color3.fromRGB(255, 170, 60),
+            BindableEvent = Color3.fromRGB(80, 200, 140),
+            BindableFunction = Color3.fromRGB(235, 100, 165),
         }
-        local function hex(c) return format("#%02x%02x%02x", r255(c.R), r255(c.G), r255(c.B)) end
 
         local function create(class, props)
-        	local o = Instance.new(class)
-        	local parent = props.Parent
-        	for k, v in next, props do
-        		if k ~= "Parent" then o[k] = v end
-        	end
-        	o.Parent = parent
-        	return o
+            local o = Instance.new(class)
+            local parent = props.Parent
+            for k, v in next, props do
+                if k ~= "Parent" then o[k] = v end
+            end
+            o.Parent = parent
+            return o
         end
 
-        local function corner(o, r) return create("UICorner", { CornerRadius = UDim.new(0, r or 6), Parent = o }) end
+        local function corner(o, r)
+            return create("UICorner", { CornerRadius = UDim.new(0, r or 6), Parent = o })
+        end
 
         local function label(parent, props)
-        	local p = {
-        		Parent = parent, BackgroundTransparency = 1, Font = Enum.Font.Gotham, TextSize = 12,
-        		TextColor3 = C.text, TextXAlignment = Enum.TextXAlignment.Left, Text = "",
-        		TextTruncate = Enum.TextTruncate.AtEnd,
-        	}
-        	for k, v in next, props do p[k] = v end
-        	return create("TextLabel", p)
+            local p = {
+                Parent = parent, BackgroundTransparency = 1, Font = Enum.Font.Gotham, TextSize = 12,
+                TextColor3 = C.text, TextXAlignment = Enum.TextXAlignment.Left,
+                TextYAlignment = Enum.TextYAlignment.Center, Text = "",
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            }
+            for k, v in next, props do p[k] = v end
+            return create("TextLabel", p)
         end
 
-        local Base = {}
-        local function setBase(b, col) Base[b] = col b.BackgroundColor3 = col end
+        -- A cor base de cada botao fica numa tabela: o hover sempre volta para a cor ATUAL
+        -- (a interface antiga guardava a cor do momento da criacao e perdia o destaque).
+        local Base = setmetatable({}, { __mode = "k" })
+        local function setBase(b, col)
+            Base[b] = col
+            b.BackgroundColor3 = col
+        end
         local function button(parent, text, props)
-        	local p = {
-        		Parent = parent, AutoButtonColor = false, BackgroundColor3 = C.raised, Text = text,
-        		TextColor3 = C.text, Font = Enum.Font.GothamMedium, TextSize = 12, BorderSizePixel = 0,
-        	}
-        	for k, v in next, props or {} do p[k] = v end
-        	local b = create("TextButton", p)
-        	corner(b, 5)
-        	Base[b] = b.BackgroundColor3
-        	b.MouseEnter:Connect(function() b.BackgroundColor3 = Base[b]:Lerp(Color3.new(1, 1, 1), 0.09) end)
-        	b.MouseLeave:Connect(function() b.BackgroundColor3 = Base[b] end)
-        	return b
+            local p = {
+                Parent = parent, AutoButtonColor = false, BackgroundColor3 = C.raised, Text = text,
+                TextColor3 = C.text, Font = Enum.Font.GothamMedium, TextSize = 11, BorderSizePixel = 0,
+            }
+            for k, v in next, props or {} do p[k] = v end
+            local b = create("TextButton", p)
+            corner(b, 7)
+            Base[b] = b.BackgroundColor3
+            b.MouseEnter:Connect(function()
+                if UIS.MouseEnabled then b.BackgroundColor3 = Base[b]:Lerp(Color3.new(1, 1, 1), 0.1) end
+            end)
+            b.MouseLeave:Connect(function() b.BackgroundColor3 = Base[b] end)
+            return b
         end
 
         local Gui = create("ScreenGui", {
-        	Name = format("%x", math.random(100000, 2000000000)),
-        	ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-        	IgnoreGuiInset = true, DisplayOrder = 999999,
+            Name = format("%x", math.random(100000, 2000000000)),
+            ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+            IgnoreGuiInset = true, DisplayOrder = 999999,
         })
         do
-        	local ok = pcall(function()
-        		if syn and syn.protect_gui then syn.protect_gui(Gui) end
-        		Gui.Parent = (gethui and gethui()) or CoreGui
-        	end)
-        	if not ok or not Gui.Parent then
-        		if not Players.LocalPlayer then Players:GetPropertyChangedSignal("LocalPlayer"):Wait() end
-        		Gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-        	end
+            local ok = pcall(function()
+                if syn and syn.protect_gui then syn.protect_gui(Gui) end
+                Gui.Parent = (gethui and gethui()) or CoreGui
+            end)
+            if not ok or not Gui.Parent then
+                if not Players.LocalPlayer then Players:GetPropertyChangedSignal("LocalPlayer"):Wait() end
+                Gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+            end
         end
 
-        local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
-        local MIN_W, MIN_H, LEFT_W, ROW_H = 480, 300, 220, 26
+        local function viewport()
+            local s = Gui.AbsoluteSize
+            if s.X < 100 or s.Y < 100 then
+                local cam = workspace.CurrentCamera
+                s = cam and cam.ViewportSize or Vector2.new(1280, 720)
+            end
+            return s
+        end
+
+        local MIN_W, MIN_H, HEAD_H, ROW_H = 340, 240, 44, 46
+        local vs0 = viewport()
+        local FullW = math.max(MIN_W, math.min(780, vs0.X - 16))
+        local FullH = math.max(MIN_H, math.min(480, vs0.Y - 16))
+        local Minimized = false
+        local FOOT = 50
 
         local Main = create("Frame", {
-        	Name = "Main", Parent = Gui, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-        	Size = UDim2.fromOffset(math.min(640, vp.X - 16), math.min(400, vp.Y - 16)),
-        	BackgroundColor3 = C.bg, BorderSizePixel = 0, ClipsDescendants = true,
+            Name = "Main", Parent = Gui, AnchorPoint = Vector2.new(0, 0),
+            Position = UDim2.fromOffset(math.max(0, math.floor((vs0.X - FullW) / 2)), math.max(0, math.floor((vs0.Y - FullH) / 2))),
+            Size = UDim2.fromOffset(FullW, FullH),
+            BackgroundColor3 = C.bg, BorderSizePixel = 0, ClipsDescendants = true,
         })
-        corner(Main, 8)
-        create("UIStroke", { Color = C.stroke, Thickness = 1, Parent = Main })
+        corner(Main, 11)
+        create("UIStroke", { Color = Color3.fromRGB(72, 87, 107), Thickness = 1, Parent = Main })
 
         local TitleBar = create("Frame", {
-        	Parent = Main, Size = UDim2.new(1, 0, 0, 34), BackgroundColor3 = C.panel, BorderSizePixel = 0,
+            Name = "Header", Parent = Main, Size = UDim2.new(1, 0, 0, HEAD_H), BackgroundColor3 = C.top, BorderSizePixel = 0,
         })
-        local TitleLbl = label(TitleBar, {
-        	Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -230, 1, 0), RichText = true,
-        	Font = Enum.Font.GothamBold, TextSize = 13,
+        label(TitleBar, {
+            Position = UDim2.fromOffset(14, 5), Size = UDim2.new(1, -216, 0, 18),
+            Font = Enum.Font.GothamBold, TextSize = 13, Text = "RN TEAM SPY",
         })
-
+        local CountLbl = label(TitleBar, {
+            Position = UDim2.fromOffset(14, 23), Size = UDim2.new(1, -216, 0, 16),
+            TextSize = 10, TextColor3 = C.muted, Text = "0 remotes · 0 calls",
+        })
         local TitleBtns = create("Frame", {
-        	Parent = TitleBar, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0),
-        	Size = UDim2.fromOffset(212, 24), BackgroundTransparency = 1,
+            Parent = TitleBar, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0),
+            Size = UDim2.fromOffset(200, 27), BackgroundTransparency = 1,
         })
         create("UIListLayout", {
-        	Parent = TitleBtns, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6),
-        	HorizontalAlignment = Enum.HorizontalAlignment.Right, SortOrder = Enum.SortOrder.LayoutOrder,
+            Parent = TitleBtns, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6),
+            HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center,
+            SortOrder = Enum.SortOrder.LayoutOrder,
         })
-        local PauseBtn = button(TitleBtns, "Pause", { Size = UDim2.fromOffset(58, 24), LayoutOrder = 1 })
-        local ClearAllBtn = button(TitleBtns, "Clear all", { Size = UDim2.fromOffset(66, 24), LayoutOrder = 2 })
-        local MinBtn = button(TitleBtns, "–", { Size = UDim2.fromOffset(28, 24), LayoutOrder = 3, TextSize = 14 })
-        local CloseBtn = button(TitleBtns, "×", { Size = UDim2.fromOffset(28, 24), LayoutOrder = 4, TextSize = 16 })
+        local PauseBtn = button(TitleBtns, "Pause", { Size = UDim2.fromOffset(58, 27), LayoutOrder = 1 })
+        local ClearAllBtn = button(TitleBtns, "Clear all", { Size = UDim2.fromOffset(68, 27), LayoutOrder = 2 })
+        local MinBtn = button(TitleBtns, "–", { Size = UDim2.fromOffset(28, 27), LayoutOrder = 3, TextSize = 14 })
+        local CloseBtn = button(TitleBtns, "×", { Size = UDim2.fromOffset(28, 27), LayoutOrder = 4, TextSize = 16 })
 
         local Body = create("Frame", {
-        	Parent = Main, Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 1, -34), BackgroundTransparency = 1,
+            Name = "Body", Parent = Main, Position = UDim2.fromOffset(0, HEAD_H), Size = UDim2.new(1, 0, 1, -HEAD_H),
+            BackgroundTransparency = 1,
         })
 
-        local Left = create("Frame", {
-        	Parent = Body, Size = UDim2.new(0, LEFT_W, 1, 0), BackgroundColor3 = C.panel, BorderSizePixel = 0,
+        -- ===== Lateral: abas, busca, filtros, lista de remotes =====
+        local Side = create("Frame", {
+            Name = "RemoteSidebar", Parent = Body, Size = UDim2.new(0, 250, 1, 0), BackgroundColor3 = C.side, BorderSizePixel = 0,
         })
-        local Search = create("TextBox", {
-        	Parent = Left, Position = UDim2.fromOffset(8, 38), Size = UDim2.new(1, -16, 0, 26),
-        	BackgroundColor3 = C.raised, BorderSizePixel = 0, Text = "", PlaceholderText = "Search remotes...",
-        	PlaceholderColor3 = C.dim, TextColor3 = C.text, Font = Enum.Font.Gotham, TextSize = 12,
-        	TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false,
+        local Divider = create("Frame", {
+            Parent = Body, Position = UDim2.fromOffset(250, 0), Size = UDim2.new(0, 1, 1, 0),
+            BackgroundColor3 = C.line, BorderSizePixel = 0,
         })
-        corner(Search, 5)
-        create("UIPadding", { Parent = Search, PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) })
 
-        local Chips = create("Frame", {
-        	Parent = Left, Position = UDim2.fromOffset(8, 70), Size = UDim2.new(1, -16, 0, 22), BackgroundTransparency = 1,
-        })
-        create("UIListLayout", {
-        	Parent = Chips, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4),
-        	SortOrder = Enum.SortOrder.LayoutOrder,
-        })
-        local ChipDefs = {
-        	{ "Events", "Event" }, { "Funcs", "Func" }, { "Binds", "Bind" }, { "No PM", "PM" },
-        }
-        local ChipBtns = {}
-        local function paintChip(b, on)
-        	setBase(b, on and C.accent or C.raised)
-        	b.TextColor3 = on and Color3.new(1, 1, 1) or C.dim
-        end
-        for i, d in ipairs(ChipDefs) do
-        	local b = button(Chips, d[1], { Size = UDim2.new(0.25, -3, 1, 0), LayoutOrder = i, TextSize = 11 })
-        	ChipBtns[d[2]] = b
-        	paintChip(b, d[2] == "PM" and State.HidePM or State.Kinds[d[2]])
-        	b.Activated:Connect(function()
-        		if d[2] == "PM" then
-        			State.HidePM = not State.HidePM
-        			paintChip(b, State.HidePM)
-        			syncActors()
-        		else
-        			State.Kinds[d[2]] = not State.Kinds[d[2]]
-        			paintChip(b, State.Kinds[d[2]])
-        		end
-        		Dirty, ViewDirty = true, true
-        	end)
-        end
-
-        local List = create("ScrollingFrame", {
-        	Parent = Left, Position = UDim2.fromOffset(0, 98), Size = UDim2.new(1, 0, 1, -98),
-        	BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4,
-        	ScrollBarImageColor3 = C.stroke, CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
-        })
         local Tabs = create("Frame", {
-        	Parent = Left, Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 24), BackgroundTransparency = 1,
+            Parent = Side, Position = UDim2.fromOffset(8, 8), Size = UDim2.new(1, -16, 0, 26), BackgroundTransparency = 1,
         })
         create("UIListLayout", {
-        	Parent = Tabs, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4),
-        	SortOrder = Enum.SortOrder.LayoutOrder,
+            Parent = Tabs, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4),
+            SortOrder = Enum.SortOrder.LayoutOrder,
         })
         local TabBtns = {}
         for i, d in ipairs({ { "Outgoing", "Out" }, { "Incoming", "In" } }) do
-        	local b = button(Tabs, d[1], {
-        		Size = UDim2.new(0.5, -2, 1, 0), LayoutOrder = i, TextSize = 12, Font = Enum.Font.GothamBold,
-        	})
-        	TabBtns[d[2]] = b
-        	paintChip(b, State.Tab == d[2])
-        	b.Activated:Connect(function()
-        		if State.Tab == d[2] then return end
-        		State.Tab = d[2]
-        		for k, tb in pairs(TabBtns) do paintChip(tb, k == State.Tab) end
-        		Selected, ViewCall, Follow = nil, nil, true
-        		List.CanvasPosition = Vector2.zero
-        		Dirty, ViewDirty = true, true
-        	end)
+            TabBtns[d[2]] = button(Tabs, d[1], {
+                Size = UDim2.new(0.5, -2, 1, 0), LayoutOrder = i, TextSize = 12, Font = Enum.Font.GothamBold,
+            })
         end
-        create("Frame", {
-        	Parent = Body, Position = UDim2.fromOffset(LEFT_W, 0), Size = UDim2.new(0, 1, 1, 0),
-        	BackgroundColor3 = C.stroke, BorderSizePixel = 0,
+
+        local Search = create("TextBox", {
+            Parent = Side, Position = UDim2.fromOffset(8, 40), Size = UDim2.new(1, -16, 0, 28),
+            BackgroundColor3 = C.field, BorderSizePixel = 0, Text = "", PlaceholderText = "Search remotes...",
+            PlaceholderColor3 = C.muted, TextColor3 = C.text, Font = Enum.Font.Gotham, TextSize = 11,
+            TextXAlignment = Enum.TextXAlignment.Left, ClearTextOnFocus = false,
+        })
+        corner(Search, 7)
+        create("UIStroke", { Color = Color3.fromRGB(52, 66, 85), Parent = Search })
+        create("UIPadding", { Parent = Search, PaddingLeft = UDim.new(0, 10), PaddingRight = UDim.new(0, 8) })
+
+        local Chips = create("Frame", {
+            Parent = Side, Position = UDim2.fromOffset(8, 72), Size = UDim2.new(1, -16, 0, 22), BackgroundTransparency = 1,
+        })
+        local ChipGrid = create("UIGridLayout", {
+            Parent = Chips, CellPadding = UDim2.fromOffset(4, 4), CellSize = UDim2.new(0.25, -3, 0, 22),
+            FillDirectionMaxCells = 4, SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+        local ChipBtns = {}
+        local function paintChip(b, on)
+            setBase(b, on and C.blueDark or C.raised)
+            b.TextColor3 = on and C.text or C.muted
+        end
+        for i, d in ipairs({ { "Events", "Event" }, { "Funcs", "Func" }, { "Binds", "Bind" }, { "No PM", "PM" } }) do
+            local b = button(Chips, d[1], { LayoutOrder = i, TextSize = 10 })
+            ChipBtns[d[2]] = b
+            paintChip(b, d[2] == "PM" and State.HidePM or State.Kinds[d[2]])
+            b.Activated:Connect(function()
+                if d[2] == "PM" then
+                    State.HidePM = not State.HidePM
+                    paintChip(b, State.HidePM)
+                    syncActors()
+                else
+                    State.Kinds[d[2]] = not State.Kinds[d[2]]
+                    paintChip(b, State.Kinds[d[2]])
+                end
+                Dirty, ViewDirty = true, true
+            end)
+        end
+
+        local ShownLbl = label(Side, {
+            Position = UDim2.fromOffset(12, 98), Size = UDim2.new(1, -24, 0, 16),
+            TextSize = 9, TextColor3 = C.muted, Font = Enum.Font.GothamBold, Text = "REMOTES  ·  0 SHOWN",
+        })
+        local List = create("ScrollingFrame", {
+            Name = "RemoteList", Parent = Side, Position = UDim2.fromOffset(0, 118), Size = UDim2.new(1, 0, 1, -118),
+            BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 3, ScrollBarImageColor3 = C.blue,
+            CanvasSize = UDim2.new(), ScrollingDirection = Enum.ScrollingDirection.Y,
+        })
+        local ListEmpty = label(List, {
+            Position = UDim2.fromOffset(8, 10), Size = UDim2.new(1, -16, 0, 56), TextSize = 11, TextColor3 = C.muted,
+            TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Top,
+            TextTruncate = Enum.TextTruncate.None, Text = "",
         })
 
-        local Right = create("Frame", {
-        	Parent = Body, Position = UDim2.fromOffset(LEFT_W + 1, 0), Size = UDim2.new(1, -(LEFT_W + 1), 1, 0),
-        	BackgroundTransparency = 1,
+        -- ===== Detalhes =====
+        local Detail = create("Frame", {
+            Name = "Details", Parent = Body, Position = UDim2.fromOffset(251, 0), Size = UDim2.new(1, -251, 1, 0),
+            BackgroundColor3 = C.panel, BorderSizePixel = 0,
         })
-        local NameLbl = label(Right, {
-        	Position = UDim2.fromOffset(14, 10), Size = UDim2.new(1, -28, 0, 20),
-        	Font = Enum.Font.GothamBold, TextSize = 15,
+        local Eyebrow = label(Detail, {
+            Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -24, 0, 14), TextSize = 10, TextColor3 = C.blue,
+            Font = Enum.Font.GothamBold, Text = "REMOTE INSPECTOR",
         })
-        local SubLbl = label(Right, {
-        	Position = UDim2.fromOffset(14, 32), Size = UDim2.new(1, -28, 0, 16), RichText = true, TextSize = 11,
+        local TitleLbl = label(Detail, {
+            Position = UDim2.fromOffset(12, 19), Size = UDim2.new(1, -24, 0, 22), TextSize = 15,
+            Font = Enum.Font.GothamBold, Text = "No remote selected",
         })
-
-        local CallBar = create("Frame", {
-        	Parent = Right, Position = UDim2.fromOffset(14, 56), Size = UDim2.new(1, -28, 0, 26), BackgroundTransparency = 1,
+        local MetaLbl = label(Detail, {
+            Position = UDim2.fromOffset(12, 41), Size = UDim2.new(1, -24, 0, 14), TextSize = 10, TextColor3 = C.muted,
         })
-        local PrevBtn = button(CallBar, "<", { Size = UDim2.fromOffset(28, 26) })
-        local CallLbl = label(CallBar, {
-        	Position = UDim2.fromOffset(34, 0), Size = UDim2.new(1, -68, 1, 0), RichText = true, TextSize = 11,
-        	TextColor3 = C.dim,
+        local InfoLbl = label(Detail, {
+            Position = UDim2.fromOffset(12, 55), Size = UDim2.new(1, -24, 0, 14), TextSize = 10, TextColor3 = C.muted,
+            RichText = true,
         })
-        local NextBtn = button(CallBar, ">", { Position = UDim2.new(1, -28, 0, 0), Size = UDim2.fromOffset(28, 26) })
-
-        local InfoLbl = label(Right, {
-        	Position = UDim2.fromOffset(14, 86), Size = UDim2.new(1, -28, 0, 16), TextSize = 11, TextColor3 = C.dim,
+        label(Detail, {
+            Position = UDim2.fromOffset(12, 74), Size = UDim2.new(1, -24, 0, 12), TextSize = 9, TextColor3 = C.muted,
+            Font = Enum.Font.GothamBold, Text = "CALL HISTORY",
+        })
+        local History = create("ScrollingFrame", {
+            Name = "CallHistory", Parent = Detail, Position = UDim2.fromOffset(12, 87), Size = UDim2.new(1, -24, 0, 32),
+            BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2, CanvasSize = UDim2.new(),
+            AutomaticCanvasSize = Enum.AutomaticSize.X, ScrollingDirection = Enum.ScrollingDirection.X,
+        })
+        create("UIListLayout", {
+            Parent = History, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6),
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+        local NoCallsLbl = label(Detail, {
+            Position = UDim2.fromOffset(12, 93), Size = UDim2.new(1, -24, 0, 20), TextSize = 10, TextColor3 = C.muted,
+            Text = "No calls recorded for this remote.", Visible = false,
+        })
+        label(Detail, {
+            Position = UDim2.fromOffset(12, 122), Size = UDim2.new(1, -24, 0, 12), TextSize = 9, TextColor3 = C.muted,
+            Font = Enum.Font.GothamBold, Text = "PAYLOAD PREVIEW",
         })
 
         local CodeBox = create("ScrollingFrame", {
-        	Parent = Right, Position = UDim2.fromOffset(14, 108), Size = UDim2.new(1, -28, 1, -154),
-        	BackgroundColor3 = C.panel, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = C.stroke,
-        	CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-        	ScrollingDirection = Enum.ScrollingDirection.Y,
+            Name = "PayloadPreview", Parent = Detail, Position = UDim2.fromOffset(12, 136), Size = UDim2.new(1, -24, 1, -192),
+            BackgroundColor3 = C.code, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = C.line,
+            CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+            ScrollingDirection = Enum.ScrollingDirection.Y, Visible = false,
         })
-        corner(CodeBox, 6)
-        create("UIStroke", { Color = C.stroke, Parent = CodeBox })
+        corner(CodeBox, 9)
+        create("UIStroke", { Color = Color3.fromRGB(53, 70, 91), Parent = CodeBox })
         local CodeLbl = create("TextLabel", {
-        	Parent = CodeBox, Position = UDim2.fromOffset(8, 6), Size = UDim2.new(1, -16, 0, 0),
-        	AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Font = Enum.Font.Code, TextSize = 13,
-        	TextColor3 = C.text, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top,
-        	TextWrapped = true, RichText = true, Text = "",
+            Parent = CodeBox, Position = UDim2.fromOffset(8, 6), Size = UDim2.new(1, -16, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, Font = Enum.Font.Code, TextSize = 12,
+            TextColor3 = Color3.fromRGB(216, 231, 248), TextXAlignment = Enum.TextXAlignment.Left,
+            TextYAlignment = Enum.TextYAlignment.Top, TextWrapped = true, RichText = true, Text = "",
         })
-        local EmptyLbl = label(Right, {
-        	Position = UDim2.fromOffset(14, 108), Size = UDim2.new(1, -28, 1, -154), TextWrapped = true,
-        	TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = C.dim, TextSize = 13,
-        	Text = "Select a remote on the left.\nCalls appear here as they happen.", TextTruncate = Enum.TextTruncate.None,
+        local EmptyLbl = label(Detail, {
+            Position = UDim2.fromOffset(12, 136), Size = UDim2.new(1, -24, 1, -192), TextWrapped = true,
+            TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = C.muted, TextSize = 12,
+            TextTruncate = Enum.TextTruncate.None, Text = "Select a remote on the left.\nCalls appear here as they happen.",
         })
 
-        local Actions = create("Frame", {
-        	Parent = Right, Position = UDim2.new(0, 14, 1, -38), Size = UDim2.new(1, -28, 0, 28), BackgroundTransparency = 1,
+        local Footer = create("Frame", {
+            Parent = Detail, Position = UDim2.new(0, 0, 1, -FOOT), Size = UDim2.new(1, 0, 0, FOOT),
+            BackgroundColor3 = C.top, BorderSizePixel = 0,
         })
-        create("UIListLayout", {
-        	Parent = Actions, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4),
-        	SortOrder = Enum.SortOrder.LayoutOrder,
+        local Feedback = label(Footer, {
+            Position = UDim2.fromOffset(12, 3), Size = UDim2.new(1, -24, 0, 14), TextSize = 10, TextColor3 = C.muted,
+            Text = "Select a remote.",
+        })
+        local Actions = create("Frame", {
+            Parent = Footer, Position = UDim2.fromOffset(8, 20), Size = UDim2.new(1, -16, 0, FOOT - 22), BackgroundTransparency = 1,
+        })
+        local ActGrid = create("UIGridLayout", {
+            Parent = Actions, CellPadding = UDim2.fromOffset(4, 4), CellSize = UDim2.new(1 / 6, -4, 0, 24),
+            FillDirectionMaxCells = 6, SortOrder = Enum.SortOrder.LayoutOrder,
         })
         local function actionBtn(text, order)
-        	return button(Actions, text, { Size = UDim2.new(1 / 6, -4, 1, 0), LayoutOrder = order, TextSize = 11 })
+            return button(Actions, text, { LayoutOrder = order, TextSize = 10 })
         end
         local CopyBtn = actionBtn("Copy code", 1)
         local PathBtn = actionBtn("Copy path", 2)
-        local RunBtn = actionBtn("Run", 3)
+        local RunBtn = actionBtn("Replay", 3)
         local BlockBtn = actionBtn("Block", 4)
         local IgnoreBtn = actionBtn("Ignore", 5)
         local ResetBtn = actionBtn("Reset", 6)
 
-        local Mini = button(Gui, "RN TEAM SPY", {
-        	AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(120, 28),
-        	BackgroundColor3 = C.panel, Visible = false,
+        local Grip = create("TextButton", {
+            Parent = Main, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -3, 1, -3), Size = UDim2.fromOffset(16, 16),
+            BackgroundColor3 = C.blue, BackgroundTransparency = 0.55, Text = "", AutoButtonColor = false, ZIndex = 5,
         })
-        create("UIStroke", { Color = C.stroke, Parent = Mini })
+        corner(Grip, 4)
+
+        -- Janela de copia (so aparece quando o executor nao tem setclipboard)
+        local Overlay = create("TextButton", {
+            Name = "CopyOverlay", Parent = Gui, Visible = false, Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
+            BackgroundTransparency = 0.4, BorderSizePixel = 0, Text = "", AutoButtonColor = false, ZIndex = 20,
+        })
+        local Dialog = create("Frame", {
+            Parent = Overlay, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.new(0.92, 0, 0, 230), BackgroundColor3 = C.panel, BorderSizePixel = 0, ZIndex = 21,
+        })
+        corner(Dialog, 10)
+        create("UIStroke", { Color = C.line, Parent = Dialog })
+        create("UISizeConstraint", { Parent = Dialog, MaxSize = Vector2.new(560, 320) })
+        label(Dialog, {
+            Position = UDim2.fromOffset(14, 8), Size = UDim2.new(1, -60, 0, 28), Font = Enum.Font.GothamBold, TextSize = 12,
+            Text = "Clipboard unavailable: select the text and copy it", ZIndex = 22,
+        })
+        local CopyBox = create("TextBox", {
+            Parent = Dialog, Position = UDim2.fromOffset(12, 42), Size = UDim2.new(1, -24, 1, -54),
+            BackgroundColor3 = C.bg, BorderSizePixel = 0, Text = "", TextColor3 = C.text, Font = Enum.Font.Code, TextSize = 12,
+            TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top, MultiLine = true,
+            ClearTextOnFocus = false, TextWrapped = true, ZIndex = 22,
+        })
+        corner(CopyBox, 6)
+        local DismissBtn = button(Dialog, "×", { Position = UDim2.new(1, -40, 0, 8), Size = UDim2.fromOffset(28, 28), ZIndex = 22, TextSize = 16 })
+        DismissBtn.Activated:Connect(function() Overlay.Visible = false end)
+        local function showCopy(text)
+            CopyBox.Text = text
+            Overlay.Visible = true
+            pcall(function() CopyBox:CaptureFocus() end)
+            task.defer(function()
+                pcall(function()
+                    CopyBox.SelectionStart = 1
+                    CopyBox.CursorPosition = #CopyBox.Text + 1
+                end)
+            end)
+        end
+
+        -- ===== Janela: posicao dentro da tela, arrastar, redimensionar, minimizar =====
+        local function applyLayout()
+            local w = Main.AbsoluteSize.X
+            if w < 10 then w = FullW end
+            local sideW = math.clamp(math.floor(w * 0.36), 150, 300)
+            Side.Size = UDim2.new(0, sideW, 1, 0)
+            Divider.Position = UDim2.fromOffset(sideW, 0)
+            Detail.Position = UDim2.fromOffset(sideW + 1, 0)
+            Detail.Size = UDim2.new(1, -(sideW + 1), 1, 0)
+
+            local rows = sideW < 210 and 2 or 1
+            ChipGrid.FillDirectionMaxCells = rows == 2 and 2 or 4
+            ChipGrid.CellSize = UDim2.new(rows == 2 and 0.5 or 0.25, -3, 0, 22)
+            local ch = rows * 22 + (rows - 1) * 4
+            Chips.Size = UDim2.new(1, -16, 0, ch)
+            ShownLbl.Position = UDim2.fromOffset(12, 72 + ch + 4)
+            List.Position = UDim2.fromOffset(0, 72 + ch + 22)
+            List.Size = UDim2.new(1, 0, 1, -(72 + ch + 22))
+
+            local compact = (w - sideW - 1) < 440
+            FOOT = compact and 78 or 50
+            ActGrid.FillDirectionMaxCells = compact and 3 or 6
+            ActGrid.CellSize = UDim2.new(compact and 1 / 3 or 1 / 6, -4, 0, 24)
+            Footer.Position = UDim2.new(0, 0, 1, -FOOT)
+            Footer.Size = UDim2.new(1, 0, 0, FOOT)
+            Actions.Size = UDim2.new(1, -16, 0, FOOT - 22)
+            CodeBox.Size = UDim2.new(1, -24, 1, -(136 + FOOT + 6))
+            EmptyLbl.Size = UDim2.new(1, -24, 1, -(136 + FOOT + 6))
+        end
+
+        local function clampMain()
+            local vs = viewport()
+            FullW = math.clamp(FullW, MIN_W, math.max(MIN_W, vs.X))
+            FullH = math.clamp(FullH, MIN_H, math.max(MIN_H, vs.Y))
+            local h = Minimized and HEAD_H or FullH
+            Main.Size = UDim2.fromOffset(FullW, h)
+            local x = math.clamp(Main.Position.X.Offset, 0, math.max(0, vs.X - FullW))
+            local y = math.clamp(Main.Position.Y.Offset, 0, math.max(0, vs.Y - h))
+            Main.Position = UDim2.fromOffset(x, y)
+        end
 
         local function isPointer(i)
-        	return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
+            return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
         end
         local function isMove(i)
-        	return i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch
+            return i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch
         end
 
         local function dragger(handle, onMove)
-        	connect(handle.InputBegan, function(i)
-        		if not isPointer(i) then return end
-        		local start = i.Position
-        		local moveConn, endConn
-        		local init = onMove(nil, nil)
-        		moveConn = UIS.InputChanged:Connect(function(m)
-        			if isMove(m) then onMove(m.Position - start, init) end
-        		end)
-        		endConn = i.Changed:Connect(function()
-        			if i.UserInputState == Enum.UserInputState.End then
-        				moveConn:Disconnect()
-        				endConn:Disconnect()
-        			end
-        		end)
-        	end)
+            connect(handle.InputBegan, function(i)
+                if not isPointer(i) then return end
+                local start = i.Position
+                local init = onMove(nil, nil)
+                local moveConn, endConn
+                moveConn = UIS.InputChanged:Connect(function(m)
+                    if isMove(m) then onMove(m.Position - start, init) end
+                end)
+                endConn = i.Changed:Connect(function()
+                    if i.UserInputState == Enum.UserInputState.End then
+                        moveConn:Disconnect()
+                        endConn:Disconnect()
+                    end
+                end)
+            end)
         end
 
         dragger(TitleBar, function(delta, init)
-        	if not delta then return Main.Position end
-        	Main.Position = UDim2.new(init.X.Scale, init.X.Offset + delta.X, init.Y.Scale, init.Y.Offset + delta.Y)
+            if not delta then return Main.Position end
+            local vs = viewport()
+            local sx, sy = Main.AbsoluteSize.X, Main.AbsoluteSize.Y
+            Main.Position = UDim2.fromOffset(
+                math.clamp(init.X.Offset + delta.X, 0, math.max(0, vs.X - sx)),
+                math.clamp(init.Y.Offset + delta.Y, 0, math.max(0, vs.Y - sy))
+            )
         end)
 
-        local Grip = create("TextButton", {
-        	Parent = Main, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -3, 1, -3), Size = UDim2.fromOffset(14, 14),
-        	BackgroundColor3 = C.accent, BackgroundTransparency = 0.55, Text = "", AutoButtonColor = false, ZIndex = 5,
-        })
-        corner(Grip, 4)
         dragger(Grip, function(delta, init)
-        	if not delta then return Main.AbsoluteSize end
-        	Main.Size = UDim2.fromOffset(
-        		math.clamp(init.X + delta.X, MIN_W, vp.X), math.clamp(init.Y + delta.Y, MIN_H, vp.Y)
-        	)
+            if not delta then return Main.AbsoluteSize end
+            local vs = viewport()
+            FullW = math.clamp(init.X + delta.X, MIN_W, math.max(MIN_W, vs.X - Main.Position.X.Offset))
+            FullH = math.clamp(init.Y + delta.Y, MIN_H, math.max(MIN_H, vs.Y - Main.Position.Y.Offset))
+            Main.Size = UDim2.fromOffset(FullW, FullH)
         end)
 
+        connect(Main:GetPropertyChangedSignal("AbsoluteSize"), applyLayout)
+        connect(Gui:GetPropertyChangedSignal("AbsoluteSize"), clampMain)
+        applyLayout()
+
+        -- ===== Lista virtualizada (so existem ~15 linhas, nao importa quantos remotes) =====
         local Pool = {}
 
         local function fmtCount(n)
-        	if n >= 10000 then return format("x%.1fk", n / 1000) end
-        	return "x" .. n
+            if n >= 10000 then return format("x%.1fk", n / 1000) end
+            return "x" .. n
         end
 
         local selectEntry
 
         local function makeRow()
-        	local btn = create("TextButton", {
-        		Parent = List, Size = UDim2.new(1, -6, 0, ROW_H), BackgroundColor3 = C.raised, BackgroundTransparency = 1,
-        		BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false,
-        	})
-        	local bar = create("Frame", {
-        		Parent = btn, Position = UDim2.new(0, 6, 0.5, -7), Size = UDim2.fromOffset(3, 14), BorderSizePixel = 0,
-        	})
-        	corner(bar, 2)
-        	local row = {
-        		Btn = btn, Bar = bar, Shown = false,
-        		NameL = label(btn, { Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -68, 1, 0) }),
-        		CntL = label(btn, {
-        			Position = UDim2.new(1, -50, 0, 0), Size = UDim2.fromOffset(44, ROW_H), TextColor3 = C.dim,
-        			TextXAlignment = Enum.TextXAlignment.Right, TextSize = 11,
-        		}),
-        	}
-        	btn.Activated:Connect(function()
-        		if row.E then selectEntry(row.E) end
-        	end)
-        	return row
+            local btn = create("TextButton", {
+                Parent = List, Size = UDim2.new(1, -10, 0, ROW_H - 4), BackgroundColor3 = C.blueDark,
+                BackgroundTransparency = 1, BorderSizePixel = 0, Text = "", AutoButtonColor = false, Visible = false,
+            })
+            corner(btn, 7)
+            local bar = create("Frame", {
+                Parent = btn, Position = UDim2.new(0, 0, 0.5, -9), Size = UDim2.fromOffset(3, 18), BorderSizePixel = 0,
+            })
+            corner(bar, 2)
+            local row = {
+                Btn = btn, Bar = bar, Shown = false,
+                NameL = label(btn, {
+                    Position = UDim2.fromOffset(10, 4), Size = UDim2.new(1, -58, 0, 18), Font = Enum.Font.GothamMedium, TextSize = 12,
+                }),
+                SubL = label(btn, {
+                    Position = UDim2.fromOffset(10, 22), Size = UDim2.new(1, -58, 0, 15), TextSize = 9, TextColor3 = C.muted,
+                }),
+                CntL = label(btn, {
+                    Position = UDim2.new(1, -50, 0, 0), Size = UDim2.new(0, 44, 1, 0), TextColor3 = C.muted,
+                    TextXAlignment = Enum.TextXAlignment.Right, TextSize = 11, Font = Enum.Font.Code,
+                    TextTruncate = Enum.TextTruncate.None,
+                }),
+            }
+            btn.Activated:Connect(function()
+                if row.E then selectEntry(row.E) end
+            end)
+            return row
         end
 
         local function layoutList()
-        	local need = math.ceil(List.AbsoluteSize.Y / ROW_H) + 2
-        	for i = #Pool + 1, need do Pool[i] = makeRow() end
+            local need = math.ceil(List.AbsoluteSize.Y / ROW_H) + 2
+            for i = #Pool + 1, need do Pool[i] = makeRow() end
 
-        	local total = #View
-        	List.CanvasSize = UDim2.fromOffset(0, total * ROW_H)
-        	local first = math.floor(List.CanvasPosition.Y / ROW_H)
+            local total = #View
+            List.CanvasSize = UDim2.fromOffset(0, total * ROW_H + 4)
+            local first = math.max(0, math.floor(List.CanvasPosition.Y / ROW_H))
 
-        	for i = 1, #Pool do
-        		local row = Pool[i]
-        		local e = View[first + i]
-        		if e then
-        			local y = (first + i - 1) * ROW_H
-        			if row.Y ~= y then
-        				row.Y = y
-        				row.Btn.Position = UDim2.fromOffset(0, y)
-        			end
-        			if row.E ~= e then
-        				row.E = e
-        				row.Sig = nil
-        				row.NameL.Text = e.Name
-        				row.Bar.BackgroundColor3 = ClassColor[e.Class]
-        			end
-        			if row.C ~= e.Count or row.CE ~= e then
-        				row.C, row.CE = e.Count, e
-        				row.CntL.Text = fmtCount(e.Count)
-        			end
-        			local sig = (e == Selected and 1 or 0) + (e.Blocked and 2 or (e.Ignored and 4 or 0))
-        			if row.Sig ~= sig then
-        				row.Sig = sig
-        				row.Btn.BackgroundTransparency = (e == Selected) and 0 or 1
-        				row.NameL.TextColor3 = e.Blocked and C.red or (e.Ignored and C.dim or C.text)
-        			end
-        			if not row.Shown then
-        				row.Shown = true
-        				row.Btn.Visible = true
-        			end
-        		elseif row.Shown then
-        			row.Shown = false
-        			row.E = nil
-        			row.Btn.Visible = false
-        		end
-        	end
+            for i = 1, #Pool do
+                local row = Pool[i]
+                local e = View[first + i]
+                if e then
+                    local y = (first + i - 1) * ROW_H + 2
+                    if row.Y ~= y then
+                        row.Y = y
+                        row.Btn.Position = UDim2.fromOffset(4, y)
+                    end
+                    if row.E ~= e then
+                        row.E, row.Sig, row.C = e, nil, nil
+                        row.NameL.Text = e.Name
+                        row.SubL.Text = e.Class .. " · " .. e.Path
+                        row.Bar.BackgroundColor3 = ClassColor[e.Class] or C.blue
+                    end
+                    if row.C ~= e.Count then
+                        row.C = e.Count
+                        row.CntL.Text = fmtCount(e.Count)
+                    end
+                    local sig = (e == Selected and 1 or 0) + (e.Blocked and 2 or (e.Ignored and 4 or 0))
+                    if row.Sig ~= sig then
+                        row.Sig = sig
+                        row.Btn.BackgroundTransparency = (e == Selected) and 0 or 1
+                        row.NameL.TextColor3 = e.Blocked and C.red or (e.Ignored and C.muted or C.text)
+                    end
+                    if not row.Shown then
+                        row.Shown = true
+                        row.Btn.Visible = true
+                    end
+                elseif row.Shown then
+                    row.Shown = false
+                    row.E = nil
+                    row.Btn.Visible = false
+                end
+            end
         end
 
+        local TabCount = 0
         local function rebuildView()
-        	table.clear(View)
-        	local q = State.Query
-        	local kinds = State.Kinds
-        	for i = 1, #Order do
-        		local e = Order[i]
-        		if e.Dir == State.Tab and kinds[e.Kind] and (q == "" or find(e.NameL, q, 1, true) or find(e.PathL, q, 1, true)) then
-        			View[#View + 1] = e
-        		end
-        	end
+            table.clear(View)
+            TabCount = 0
+            local q = State.Query
+            local kinds = State.Kinds
+            for i = 1, #Order do
+                local e = Order[i]
+                if e.Dir == State.Tab and kinds[e.Kind] then
+                    TabCount += 1
+                    if q == "" or find(e.NameL, q, 1, true) or find(e.PathL, q, 1, true) then
+                        View[#View + 1] = e
+                    end
+                end
+            end
+            table.sort(View, function(a, b)
+                if a.NameL ~= b.NameL then return a.NameL < b.NameL end
+                return a.PathL < b.PathL
+            end)
         end
 
+        -- ===== Detalhes =====
         local Shown = {}
-        local FlashText
-
-        local function indexOf(calls, call)
-        	for i = #calls, 1, -1 do
-        		if calls[i] == call then return i end
-        	end
-        end
+        local LastDetail = 0
+        local FlashUntil = 0
+        local ChipPool = {}
 
         local function safeName(inst)
-        	local ok, n = pcall(inst.GetFullName, inst)
-        	return ok and n or tostring(inst)
+            local ok, n = pcall(inst.GetFullName, inst)
+            return ok and n or tostring(inst)
+        end
+
+        local function defaultFeedback()
+            local e = Selected
+            if not e then return "Select a remote." end
+            if e.Blocked then return "Calls to this remote are being blocked." end
+            if e.Ignored then return "Monitoring ignored for this remote." end
+            return "Ready to inspect calls."
+        end
+        local function refreshFeedback()
+            if os.clock() >= FlashUntil then Feedback.Text = defaultFeedback() end
+        end
+        local function setFlash(text)
+            Feedback.Text = text
+            FlashUntil = os.clock() + 1.6
+            task.delay(1.7, function()
+                if Alive then refreshFeedback() end
+            end)
+        end
+
+        local function syncChips(e, active, scrollEnd)
+            local calls = e.Calls
+            for i = 1, #calls do
+                local call = calls[i]
+                local chip = ChipPool[i]
+                if not chip then
+                    local btn = button(History, "", { Size = UDim2.fromOffset(106, 28), LayoutOrder = i, TextSize = 10 })
+                    chip = { Btn = btn }
+                    btn.Activated:Connect(function()
+                        local c, sel = chip.Call, Selected
+                        if c and sel then
+                            ViewCall, Follow = c, (c == sel.Last)
+                            Shown = {}
+                            Dirty = true
+                            LastDetail = 0
+                        end
+                    end)
+                    ChipPool[i] = chip
+                end
+                if chip.Call ~= call then
+                    chip.Call = call
+                    chip.Btn.Text = format("#%d · %s", call.Id or i, os.date("%H:%M:%S", call.Stamp))
+                end
+                local on = (call == active)
+                if chip.On ~= on then
+                    chip.On = on
+                    setBase(chip.Btn, on and C.blueDark or C.raised)
+                end
+                if not chip.Vis then
+                    chip.Vis = true
+                    chip.Btn.Visible = true
+                end
+            end
+            for i = #calls + 1, #ChipPool do
+                local chip = ChipPool[i]
+                chip.Call = nil
+                if chip.Vis then
+                    chip.Vis = false
+                    chip.Btn.Visible = false
+                end
+            end
+            NoCallsLbl.Visible = (#calls == 0)
+            if scrollEnd and #calls > 0 then
+                task.defer(function()
+                    if Alive then
+                        History.CanvasPosition = Vector2.new(math.max(0, History.AbsoluteCanvasSize.X - History.AbsoluteWindowSize.X), 0)
+                    end
+                end)
+            end
         end
 
         local function updateDetail(force)
-        	local e = Selected
-        	if not e then
-        		if Shown.E ~= false then
-        			Shown = { E = false }
-        			NameLbl.Text, SubLbl.Text, CallLbl.Text, InfoLbl.Text = "", "", "", ""
-        			CodeBox.Visible, EmptyLbl.Visible = false, true
-        		end
-        		return
-        	end
+            local e = Selected
+            if not e then
+                if Shown.E ~= false then
+                    Shown = { E = false }
+                    Eyebrow.Text, TitleLbl.Text, MetaLbl.Text, InfoLbl.Text = "REMOTE INSPECTOR", "No remote selected", "", ""
+                    CodeBox.Visible, EmptyLbl.Visible = false, true
+                    for _, chip in ipairs(ChipPool) do
+                        chip.Call = nil
+                        chip.Vis = false
+                        chip.Btn.Visible = false
+                    end
+                    NoCallsLbl.Visible = false
+                    BlockBtn.Visible = true
+                    BlockBtn.Text, IgnoreBtn.Text = "Block", "Ignore"
+                    setBase(BlockBtn, C.raised)
+                    setBase(IgnoreBtn, C.raised)
+                end
+                refreshFeedback()
+                return
+            end
 
-        	if Follow then ViewCall = e.Last end
-        	local call = ViewCall
-        	local flags = (e.Blocked and 1 or 0) + (e.Ignored and 2 or 0) + (e.Limited and 4 or 0)
-        	local res = call and call.Result
-        	if not force and Shown.E == e and Shown.Call == call and Shown.Count == e.Count
-        		and Shown.Flags == flags and Shown.Res == res and Shown.N == #e.Calls then
-        		return
-        	end
-        	Shown = { E = e, Call = call, Count = e.Count, Flags = flags, Res = res, N = #e.Calls }
+            if Follow then ViewCall = e.Last end
+            local call = ViewCall
+            local flags = (e.Blocked and 1 or 0) + (e.Ignored and 2 or 0) + (e.Limited and 4 or 0)
+            local res = call and call.Result
+            local nCalls = #e.Calls
+            if not force and Shown.E == e and Shown.Call == call and Shown.Count == e.Count
+                and Shown.Flags == flags and Shown.Res == res and Shown.N == nCalls then
+                return
+            end
+            -- Chamadas em rajada nao redesenham o codigo a cada tick: no maximo 2x por segundo.
+            if not force and os.clock() - LastDetail < CFG.DetailInterval then
+                return "wait"
+            end
+            LastDetail = os.clock()
+            local prev = Shown
+            Shown = { E = e, Call = call, Count = e.Count, Flags = flags, Res = res, N = nCalls }
 
-        	NameLbl.Text = e.Name
-        	SubLbl.Text = format('<font color="%s">%s</font>   %s', hex(ClassColor[e.Class]), e.Class, richEsc(e.Path))
-        	setBase(BlockBtn, e.Blocked and C.red or C.raised)
-        	setBase(IgnoreBtn, e.Ignored and C.orange or C.raised)
-        	BlockBtn.Text = e.Blocked and "Unblock" or "Block"
-        	BlockBtn.Visible = e.Dir ~= "In"
-        	RunBtn.Text = e.Dir == "In" and "Replay" or "Run"
-        	IgnoreBtn.Text = e.Ignored and "Unignore" or "Ignore"
+            Eyebrow.Text = (e.Dir == "In" and "INCOMING" or "OUTGOING") .. " / " .. string.upper(e.Kind)
+            TitleLbl.Text = e.Name
+            MetaLbl.Text = format("%d calls  ·  %s  ·  %s%s", e.Count, e.Path,
+                e.Blocked and "BLOCKED" or (e.Ignored and "IGNORED" or "ACTIVE"), e.Limited and "  ·  RATE-LIMITED" or "")
+            setBase(BlockBtn, e.Blocked and C.redDark or C.raised)
+            setBase(IgnoreBtn, e.Ignored and C.amberDark or C.raised)
+            BlockBtn.Text = e.Blocked and "Unblock" or "Block"
+            BlockBtn.Visible = e.Dir ~= "In"
+            IgnoreBtn.Text = e.Ignored and "Unignore" or "Ignore"
 
-        	local calls = e.Calls
-        	if call then
-        		local idx = indexOf(calls, call) or #calls
-        		local extra = ""
-        		if call.Exec then extra ..= '  <font color="#58a6ff">EXECUTOR</font>' end
-        		if call.FromActor then extra ..= '  <font color="#a371f7">ACTOR</font>' end
-        		if call.Blocked then extra ..= '  <font color="#ff5c5c">BLOCKED</font>' end
-        		if e.Limited then extra ..= '  <font color="#ffaa3c">rate-limited</font>' end
-        		CallLbl.Text = format("Call %d/%d  ·  %s  ·  %d total%s", idx, #calls, os.date("%H:%M:%S", call.Stamp), e.Count, extra)
-
-        		local who = call.ScriptName or (call.Script and safeName(call.Script)) or call.Source or "?"
-        		local fname = ""
-        		if call.FuncName and call.FuncName ~= "" then
-        			fname = "  ·  " .. call.FuncName .. "()"
-        		elseif call.Func then
-        			local ok, n = pcall(debug.info, call.Func, "n")
-        			if ok and n and n ~= "" then fname = "  ·  " .. n .. "()" end
-        		end
-        		if e.Dir == "In" then
-        			InfoLbl.Text = "Recebido do servidor"
-        		else
-        			InfoLbl.Text = "Caller: " .. who .. ":" .. tostring(call.Line or "?") .. fname
-        		end
-
-        		if not call.Rich then
-        			call.Plain = buildCode(e, call)
-        			call.Rich = highlight(call.Plain)
-        		end
-        		CodeLbl.Text = call.Rich
-        		PrevBtn.TextTransparency = idx > 1 and 0 or 0.6
-        		NextBtn.TextTransparency = idx < #calls and 0 or 0.6
-        	else
-        		CallLbl.Text = format("No calls stored  ·  %d total", e.Count)
-        		InfoLbl.Text = e.Ignored and "Ignored" or ""
-        		CodeLbl.Text = ""
-        	end
-        	CodeBox.Visible, EmptyLbl.Visible = true, false
+            if call then
+                local extra = ""
+                if call.Exec then extra ..= '  <font color="#58a6ff">EXECUTOR</font>' end
+                if call.FromActor then extra ..= '  <font color="#a371f7">ACTOR</font>' end
+                if call.Blocked then extra ..= '  <font color="#ff5c5c">BLOCKED</font>' end
+                if e.Dir == "In" then
+                    InfoLbl.Text = "Received from server" .. extra
+                else
+                    local who = call.ScriptName or (call.Script and safeName(call.Script)) or call.Source or "?"
+                    local fname = ""
+                    if call.FuncName and call.FuncName ~= "" then
+                        fname = "  ·  " .. call.FuncName .. "()"
+                    elseif call.Func then
+                        local ok, n = pcall(debug.info, call.Func, "n")
+                        if ok and n and n ~= "" then fname = "  ·  " .. n .. "()" end
+                    end
+                    InfoLbl.Text = richEsc("Caller: " .. who .. ":" .. tostring(call.Line or "?") .. fname) .. extra
+                end
+                if not call.Rich then
+                    call.Plain = buildCode(e, call)
+                    call.Rich = highlight(call.Plain)
+                end
+                if CodeLbl.Text ~= call.Rich then
+                    CodeLbl.Text = call.Rich
+                    if prev.Call ~= call then CodeBox.CanvasPosition = Vector2.zero end
+                end
+            else
+                InfoLbl.Text = e.Ignored and "Ignored" or ""
+                CodeLbl.Text = ""
+            end
+            CodeBox.Visible, EmptyLbl.Visible = true, false
+            syncChips(e, call, Follow and (prev.E ~= e or prev.Call ~= call))
+            refreshFeedback()
         end
 
         selectEntry = function(e)
-        	Selected, ViewCall, Follow = e, e.Last, true
-        	CodeBox.CanvasPosition = Vector2.zero
-        	Dirty = true
-        	layoutList()
-        	updateDetail(true)
-        end
-
-        local StatusOverride
-        FlashText = function(text)
-        	StatusOverride = text
-        	Dirty = true
-        	task.delay(1.4, function()
-        		if Alive then
-        			StatusOverride = nil
-        			Dirty = true
-        		end
-        	end)
+            Selected, ViewCall, Follow = e, e.Last, true
+            CodeBox.CanvasPosition = Vector2.zero
+            Dirty = true
+            layoutList()
+            updateDetail(true)
         end
 
         local function copy(text, what)
-        	if clipboard then
-        		clipboard(text)
-        		FlashText(what .. " copied")
-        	else
-        		FlashText("Executor sem setclipboard")
-        	end
+            if clipboard then
+                local ok = pcall(clipboard, text)
+                if ok then
+                    setFlash(what .. " copied")
+                    return
+                end
+            end
+            showCopy(text)
+            setFlash("Clipboard unavailable")
         end
-
-        local function step(dir)
-        	local e = Selected
-        	if not e or not ViewCall then return end
-        	local idx = indexOf(e.Calls, ViewCall) or #e.Calls
-        	local nxt = math.clamp(idx + dir, 1, #e.Calls)
-        	ViewCall = e.Calls[nxt]
-        	Follow = (nxt == #e.Calls)
-        	updateDetail(true)
-        end
-        PrevBtn.Activated:Connect(function() step(-1) end)
-        NextBtn.Activated:Connect(function() step(1) end)
 
         CopyBtn.Activated:Connect(function()
-        	if Selected and ViewCall then
-        		copy(ViewCall.Plain or buildCode(Selected, ViewCall), "Code")
-        	end
+            if Selected and ViewCall then
+                copy(ViewCall.Plain or buildCode(Selected, ViewCall), "Code")
+            else
+                setFlash("No call to copy yet.")
+            end
         end)
         PathBtn.Activated:Connect(function()
-        	if Selected then copy(pathOf(Selected.Remote), "Path") end
+            if Selected then copy(pathOf(Selected.Remote), "Path") end
         end)
         RunBtn.Activated:Connect(function()
-        	local e, call = Selected, ViewCall
-        	if not e or not call then return end
-        	task.spawn(function()
-        		local ok, err = pcall(function()
-        			if e.Dir == "In" then
-        				local inst, a = e.Remote, call.Args
-        				if e.Class == "RemoteFunction" then
-        					local cb = getcallbackvalue and getcallbackvalue(inst, "OnClientInvoke")
-        					if not cb then error("sem callback definido") end
-        					return cb(unpack(a, 1, a.n))
-        				end
-        				if not firesignal then error("sem firesignal neste executor") end
-        				return firesignal(inst.OnClientEvent, unpack(a, 1, a.n))
-        			end
-        			if call.FromActor then
-        				if not loadstring then error("sem loadstring neste executor") end
-        				local chunk, cerr = loadstring(call.Plain or buildCode(e, call))
-        				if not chunk then error(cerr) end
-        				return chunk()
-        			end
-        			local inst, f = e.Remote, e.Remote[call.Method]
-        			return f(inst, unpack(call.Args, 1, call.Args.n))
-        		end)
-        		FlashText(ok and "Fired" or ("Error: " .. tostring(err)))
-        	end)
+            local e, call = Selected, ViewCall
+            if not e or not call then
+                setFlash("No call to replay yet.")
+                return
+            end
+            task.spawn(function()
+                local ok, err = pcall(function()
+                    if e.Dir == "In" then
+                        local inst, a = e.Remote, call.Args
+                        if e.Class == "RemoteFunction" then
+                            local cb = getcallbackvalue and getcallbackvalue(inst, "OnClientInvoke")
+                            if not cb then error("sem callback definido") end
+                            return cb(unpack(a, 1, a.n))
+                        end
+                        if not firesignal then error("sem firesignal neste executor") end
+                        return firesignal(inst.OnClientEvent, unpack(a, 1, a.n))
+                    end
+                    if not e.Remote.Parent then error("remote no longer exists") end
+                    if call.FromActor then
+                        if not loadstring then error("sem loadstring neste executor") end
+                        local chunk, cerr = loadstring(call.Plain or buildCode(e, call))
+                        if not chunk then error(cerr) end
+                        return chunk()
+                    end
+                    local inst, f = e.Remote, e.Remote[call.Method]
+                    return f(inst, unpack(call.Args, 1, call.Args.n))
+                end)
+                setFlash(ok and "Call replayed." or ("Replay failed: " .. tostring(err)))
+            end)
         end)
         BlockBtn.Activated:Connect(function()
-        	if Selected then
-        		Selected.Blocked = not Selected.Blocked
-        		syncRemote(Selected)
-        		Dirty = true
-        		updateDetail(true)
-        		layoutList()
-        	end
+            if Selected then
+                Selected.Blocked = not Selected.Blocked
+                syncRemote(Selected)
+                Dirty = true
+                Shown = {}
+                updateDetail(true)
+                layoutList()
+            end
         end)
         IgnoreBtn.Activated:Connect(function()
-        	if Selected then
-        		Selected.Ignored = not Selected.Ignored
-        		syncRemote(Selected)
-        		Dirty = true
-        		updateDetail(true)
-        		layoutList()
-        	end
-        end)
-        ResetBtn.Activated:Connect(function()
-        	if Selected then
-        		table.clear(Selected.Calls)
-        		Selected.Count, Selected.Last, ViewCall = 0, nil, nil
-        		Dirty = true
-        		updateDetail(true)
-        	end
+            if Selected then
+                Selected.Ignored = not Selected.Ignored
+                syncRemote(Selected)
+                Dirty = true
+                Shown = {}
+                updateDetail(true)
+                layoutList()
+            end
         end)
 
+        local function paintTabs()
+            for k, tb in pairs(TabBtns) do
+                local on = (k == State.Tab)
+                setBase(tb, on and C.blue or C.raised)
+                tb.TextColor3 = on and Color3.new(1, 1, 1) or C.muted
+            end
+        end
+        paintTabs()
+
+        local function setTab(name)
+            if State.Tab == name then return end
+            State.Tab = name
+            if name == "In" then startIncoming() end
+            paintTabs()
+            Selected, ViewCall, Follow = nil, nil, true
+            Shown = {}
+            List.CanvasPosition = Vector2.zero
+            Dirty, ViewDirty = true, true
+        end
+        for name, b in pairs(TabBtns) do
+            b.Activated:Connect(function() setTab(name) end)
+        end
+
+        local function clearData()
+            table.clear(Remotes)
+            table.clear(RemotesIn)
+            table.clear(Order)
+            table.clear(View)
+            Selected, ViewCall, Follow, TotalCalls = nil, nil, true, 0
+            Shown = {}
+            if ActorChannel then pcall(function() ActorChannel:Fire("Reset") end) end
+        end
+
+        local function paintPause()
+            PauseBtn.Text = State.Paused and "Resume" or "Pause"
+            setBase(PauseBtn, State.Paused and C.amberDark or C.raised)
+        end
         PauseBtn.Activated:Connect(function()
-        	State.Paused = not State.Paused
-        	PauseBtn.Text = State.Paused and "Resume" or "Pause"
-        	setBase(PauseBtn, State.Paused and C.orange or C.raised)
-        	syncActors()
-        	Dirty = true
+            State.Paused = not State.Paused
+            paintPause()
+            syncActors()
+            Dirty = true
         end)
         ClearAllBtn.Activated:Connect(function()
-        	table.clear(Remotes)
-        	table.clear(RemotesIn)
-        	table.clear(Order)
-        	table.clear(View)
-        	Selected, ViewCall, Follow, TotalCalls = nil, nil, true, 0
-        	if ActorChannel then pcall(function() ActorChannel:Fire("Reset") end) end
-        	Dirty, ViewDirty = true, true
-        	layoutList()
-        	updateDetail(true)
+            clearData()
+            Dirty, ViewDirty = true, true
+            layoutList()
+            updateDetail(true)
+            setFlash("All calls cleared.")
+        end)
+        ResetBtn.Activated:Connect(function()
+            clearData()
+            State.Paused, State.HidePM, State.Query = false, true, ""
+            State.Kinds.Event, State.Kinds.Func, State.Kinds.Bind = true, true, true
+            Search.Text = ""
+            for k, b in pairs(ChipBtns) do
+                paintChip(b, k == "PM" and State.HidePM or State.Kinds[k])
+            end
+            paintPause()
+            syncActors()
+            State.Tab = "In"
+            setTab("Out")
+            Dirty, ViewDirty = true, true
+            layoutList()
+            updateDetail(true)
+            setFlash("Monitor reset.")
         end)
 
-        local function setOpen(open)
-        	Main.Visible = open
-        	Mini.Visible = not open
-        	if open then Dirty, ViewDirty = true, true end
+        local function setMinimized(min)
+            Minimized = min
+            Body.Visible = not min
+            Grip.Visible = not min
+            MinBtn.Text = min and "+" or "–"
+            clampMain()
+            if not min then Dirty, ViewDirty = true, true end
         end
-        MinBtn.Activated:Connect(function() setOpen(false) end)
-        Mini.Activated:Connect(function() setOpen(true) end)
+        MinBtn.Activated:Connect(function() setMinimized(not Minimized) end)
+
+        local function setOpen(open)
+            Main.Visible = open
+            if open then
+                if Minimized then setMinimized(false) end
+                Dirty, ViewDirty = true, true
+            end
+        end
 
         local function unload()
-        	if not Alive then return end
-        	Alive = false
-        	if ActorChannel then pcall(function() ActorChannel:Fire("Off") end) end
-        	for _, c in ipairs(Conns) do pcall(c.Disconnect, c) end
-        	for _, c in ipairs(InList) do pcall(c.Disconnect, c) end
-        	pcall(function() Gui:Destroy() end)
-        	if G.__RNTeam and G.__RNTeam.Unload == unload then G.__RNTeam = nil end
+            if not Alive then return end
+            Alive = false
+            if ActorChannel then pcall(function() ActorChannel:Fire("Off") end) end
+            for _, c in ipairs(Conns) do pcall(c.Disconnect, c) end
+            for _, c in ipairs(InList) do pcall(c.Disconnect, c) end
+            pcall(function() Gui:Destroy() end)
+            if G.__RNTeam and G.__RNTeam.Unload == unload then G.__RNTeam = nil end
         end
         CloseBtn.Activated:Connect(unload)
         G.__RNTeam = { Unload = unload, SetOpen = setOpen }
 
         connect(UIS.InputBegan, function(i, processed)
-        	if not processed and i.KeyCode == Enum.KeyCode.RightShift then setOpen(not Main.Visible) end
+            if not processed and i.KeyCode == Enum.KeyCode.RightShift then setOpen(not Main.Visible) end
         end)
 
+        Search.Focused:Connect(function() Search.BackgroundColor3 = Color3.fromRGB(30, 46, 67) end)
+        Search.FocusLost:Connect(function() Search.BackgroundColor3 = C.field end)
         connect(Search:GetPropertyChangedSignal("Text"), function()
-        	State.Query = lower(Search.Text)
-        	Dirty, ViewDirty = true, true
+            State.Query = lower(Search.Text)
+            Dirty, ViewDirty = true, true
         end)
         connect(List:GetPropertyChangedSignal("CanvasPosition"), layoutList)
         connect(List:GetPropertyChangedSignal("AbsoluteSize"), layoutList)
 
+        local LastCount, LastShown, LastEmpty
         local function updateStatus()
-        	local right
-        	if StatusOverride then
-        		right = '<font color="#58a6ff">' .. richEsc(StatusOverride) .. "</font>"
-        	else
-        		right = format('<font color="#878798">%d remotes · %d calls</font>', #Order, TotalCalls)
-        		if State.Paused then right ..= '  <font color="#ffaa3c">paused</font>' end
-        	end
-        	TitleLbl.Text = "RN TEAM SPY   " .. right
+            local t = format("%d remotes · %d calls%s", #Order, TotalCalls, State.Paused and " · paused" or "")
+            if t ~= LastCount then
+                LastCount = t
+                CountLbl.Text = t
+            end
+            local s = format("REMOTES  ·  %d SHOWN", #View)
+            if s ~= LastShown then
+                LastShown = s
+                ShownLbl.Text = s
+            end
+            local msg = ""
+            if #View == 0 then
+                if State.Query ~= "" then
+                    msg = "No remotes match your search."
+                elseif TabCount > 0 then
+                    msg = "No calls match these filters."
+                elseif State.Tab == "In" then
+                    msg = "Listening for incoming calls from now on."
+                else
+                    msg = "No outgoing calls recorded yet.\nUse the game and they will appear here."
+                end
+            end
+            if msg ~= LastEmpty then
+                LastEmpty = msg
+                ListEmpty.Text = msg
+                ListEmpty.Visible = msg ~= ""
+            end
         end
 
         local acc = 0
         connect(RunService.Heartbeat, function(dt)
-        	acc += dt
-        	if acc < CFG.UIInterval then return end
-        	acc = 0
-        	if not Dirty or not Main.Visible then return end
-        	Dirty = false
-        	if ViewDirty then
-        		ViewDirty = false
-        		rebuildView()
-        	end
-        	layoutList()
-        	updateDetail(false)
-        	updateStatus()
+            acc += dt
+            if acc < CFG.UIInterval then return end
+            acc = 0
+            if not Dirty or not Main.Visible or Minimized then return end
+            Dirty = false
+            if ViewDirty then
+                ViewDirty = false
+                rebuildView()
+            end
+            layoutList()
+            if updateDetail(false) == "wait" then Dirty = true end
+            updateStatus()
         end)
 
+        rebuildView()
         updateDetail(true)
         updateStatus()
         layoutList()
