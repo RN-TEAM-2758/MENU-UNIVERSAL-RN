@@ -1,3 +1,4 @@
+--@ArceusMetadata:OnAmITwnMCUUXjByOwNfMHZAY1wyAkQ6N3QDenxCDQsIA0YaZ0BDRQcQPF1nCgt+QEEOTnRkQkNoFyAjKAwWZkJSEU11WFQzNyIxPDwxdQxVfGllQgJjYEp2SHFCGTwhIldrcUQOUF9RRA9/UgEaQAMATS1fSm1JDBsfMDweVn4XfS9/URklS0AAB25OVSA2dWd5cSokUxYCNHFOBWVnTHZdYAVIbnplViQqHFVLU0VSRTY=
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -19,10 +20,10 @@ local INSTANCE_KEY = "__RN_TEAM_INSTANCE"
 local CONFIG_FOLDER = "RN_TEAM"
 local ENV = (type(getgenv) == "function" and getgenv()) or _G
 
-local DEFAULT_ACCENT = Color3.fromRGB(225, 29, 46)
+local DEFAULT_ACCENT = Color3.fromRGB(75, 126, 255)
 local FONT = Enum.Font.GothamMedium
 local FONT_BOLD = Enum.Font.GothamBold
-local ROW_H = 38
+local ROW_H = 41
 
 local START_OPEN = false
 
@@ -32,14 +33,20 @@ local TAB_ICONS = {
 }
 
 local Theme = {
-    Background = Color3.fromRGB(11, 11, 16),
-    Surface = Color3.fromRGB(20, 20, 28),
-    Element = Color3.fromRGB(26, 26, 36),
-    ElementHover = Color3.fromRGB(38, 38, 52),
-    Stroke = Color3.fromRGB(46, 40, 54),
-    Off = Color3.fromRGB(58, 58, 78),
-    Text = Color3.fromRGB(236, 236, 246),
-    SubText = Color3.fromRGB(150, 150, 172),
+    Background = Color3.fromRGB(13, 15, 22),
+    Surface = Color3.fromRGB(17, 19, 27),
+    Sidebar = Color3.fromRGB(18, 21, 30),
+    TopBar = Color3.fromRGB(11, 13, 20),
+    Element = Color3.fromRGB(25, 28, 38),
+    ElementHover = Color3.fromRGB(31, 38, 54),
+    Field = Color3.fromRGB(25, 28, 38),
+    NavActive = Color3.fromRGB(39, 43, 54),
+    Stroke = Color3.fromRGB(31, 34, 44),
+    Divider = Color3.fromRGB(28, 31, 40),
+    Off = Color3.fromRGB(34, 38, 48),
+    Text = Color3.fromRGB(207, 209, 218),
+    SubText = Color3.fromRGB(139, 143, 154),
+    Muted = Color3.fromRGB(91, 96, 108),
     Accent = DEFAULT_ACCENT,
 }
 
@@ -989,18 +996,43 @@ function Nova.CreateWindow(opts)
         end))
     end
 
-    local SIDEBAR_W = 150
-    local TOPBAR_H = 40
+    local SIDEBAR_W = 158
+    local TOPBAR_H = 56
+    local MINI_W, MINI_H = 236, 44
+    local ACC_H = 38
 
     local Main = new("Frame", {
         Name = "MainFrame",
         Active = true,
         BackgroundColor3 = Theme.Background,
+        BackgroundTransparency = 0.13,
         BorderSizePixel = 0,
     }, Root)
-    corner(Main, 12)
-    stroke(Main, Theme.Accent, 2, 0.3)
+    corner(Main, 14)
+    stroke(Main, Theme.Accent, 1.5, 0.3)
     local scaleObj = new("UIScale", {Scale = 1}, Main)
+
+    -- fundo da barra lateral (recorte deixa só os cantos da esquerda arredondados)
+    local sbClip = new("Frame", {
+        Name = "SidebarBg", BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true,
+        Size = UDim2.new(0, SIDEBAR_W, 1, 0),
+    }, Main)
+    local sbPanel = new("Frame", {
+        BackgroundColor3 = Theme.Sidebar, BackgroundTransparency = 0.09, BorderSizePixel = 0,
+        Size = UDim2.new(0, SIDEBAR_W + 14, 1, 0),
+    }, sbClip)
+    corner(sbPanel, 14)
+
+    -- fundo da barra de cima (só o canto direito superior arredondado)
+    local tbClip = new("Frame", {
+        Name = "TopBarBg", BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true,
+        Position = UDim2.fromOffset(SIDEBAR_W, 0), Size = UDim2.new(1, -SIDEBAR_W, 0, TOPBAR_H),
+    }, Main)
+    local tbPanel = new("Frame", {
+        BackgroundColor3 = Theme.TopBar, BackgroundTransparency = 0.12, BorderSizePixel = 0,
+        Position = UDim2.fromOffset(-14, 0), Size = UDim2.new(1, 14, 0, TOPBAR_H + 14),
+    }, tbClip)
+    corner(tbPanel, 14)
 
     local TopBar = new("Frame", {
         Name = "TopBar",
@@ -1009,121 +1041,160 @@ function Nova.CreateWindow(opts)
         Size = UDim2.new(1, 0, 0, TOPBAR_H),
     }, Main)
 
-    local titleBox = new("Frame", {
-        BackgroundTransparency = 1,
-        Position = UDim2.fromOffset(14, 0),
-        Size = UDim2.new(1, -96, 1, 0),
-    }, TopBar)
-    new("UIListLayout", {
-        FillDirection = Enum.FillDirection.Horizontal,
-        VerticalAlignment = Enum.VerticalAlignment.Center,
-        Padding = UDim.new(0, 8),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-    }, titleBox)
-
-    local dot = new("Frame", {
-        Size = UDim2.fromOffset(8, 8),
-        BackgroundColor3 = Theme.Accent,
-        BorderSizePixel = 0,
-        LayoutOrder = 1,
-    }, titleBox)
-    corner(dot, 4)
-    bindAccent(function()
-        dot.BackgroundColor3 = Theme.Accent
-    end)
-    TweenService:Create(dot, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
-        BackgroundTransparency = 0.65,
-    }):Play()
-
-    makeLabel(titleBox, opts.Title or "Nova UI", {
-        Font = FONT_BOLD,
-        TextSize = 15,
-        AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.new(0, 0, 1, 0),
-        LayoutOrder = 2,
-    })
-    makeLabel(titleBox, opts.SubTitle or "", {
-        TextSize = 12,
-        TextColor3 = Theme.SubText,
-        AutomaticSize = Enum.AutomaticSize.X,
-        Size = UDim2.new(0, 0, 1, 0),
-        LayoutOrder = 3,
-    })
-
-    local closeBtn = new("TextButton", {
-        Name = "Close",
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -8, 0.5, 0),
-        Size = UDim2.fromOffset(30, 30),
-        BackgroundColor3 = Theme.Element,
-        BorderSizePixel = 0,
-        AutoButtonColor = false,
-        Text = "X",
-        Font = FONT_BOLD,
-        TextSize = 13,
-        TextColor3 = Theme.SubText,
-    }, TopBar)
-    corner(closeBtn, 8)
-    closeBtn.MouseEnter:Connect(function()
-        tween(closeBtn, 0.1, {BackgroundColor3 = Color3.fromRGB(220, 70, 80), TextColor3 = Color3.new(1, 1, 1)})
-    end)
-    closeBtn.MouseLeave:Connect(function()
-        tween(closeBtn, 0.1, {BackgroundColor3 = Theme.Element, TextColor3 = Theme.SubText})
-    end)
-
-    local minBtn = new("TextButton", {
-        Name = "Minimize",
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -44, 0.5, 0),
-        Size = UDim2.fromOffset(30, 30),
-        BackgroundColor3 = Theme.Element,
-        BorderSizePixel = 0,
-        AutoButtonColor = false,
-        Text = "—",
-        Font = FONT_BOLD,
-        TextSize = 13,
-        TextColor3 = Theme.Accent,
-    }, TopBar)
-    corner(minBtn, 8)
-    minBtn.MouseEnter:Connect(function()
-        tween(minBtn, 0.1, {BackgroundColor3 = Theme.ElementHover})
-    end)
-    minBtn.MouseLeave:Connect(function()
-        tween(minBtn, 0.1, {BackgroundColor3 = Theme.Element})
-    end)
-    bindAccent(function()
-        minBtn.TextColor3 = Theme.Accent
-    end)
-    pressEffect(closeBtn)
-    pressEffect(minBtn)
-
-    new("Frame", {
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        Position = UDim2.fromOffset(0, TOPBAR_H),
-        Size = UDim2.new(1, 0, 0, 1),
+    local sbLine = new("Frame", {
+        BackgroundColor3 = Theme.Divider, BorderSizePixel = 0,
+        Position = UDim2.fromOffset(SIDEBAR_W, 0), Size = UDim2.new(0, 1, 1, 0),
     }, Main)
+    local tbLine = new("Frame", {
+        BackgroundColor3 = Theme.Divider, BorderSizePixel = 0,
+        Position = UDim2.fromOffset(SIDEBAR_W + 1, TOPBAR_H), Size = UDim2.new(1, -(SIDEBAR_W + 1), 0, 1),
+    }, Main)
+    local brandLine = new("Frame", {
+        BackgroundColor3 = Theme.Divider, BorderSizePixel = 0,
+        Position = UDim2.fromOffset(10, TOPBAR_H), Size = UDim2.fromOffset(SIDEBAR_W - 21, 1),
+    }, Main)
+
+    -- marca (logo + nome)
+    local brandInitials = (tostring(opts.Title or "Nova UI"):gsub("%s.*$", "")):sub(1, 2):upper()
+    local logoBox = new("Frame", {
+        Size = UDim2.fromOffset(32, 32), BackgroundColor3 = Theme.Surface, BorderSizePixel = 0,
+    }, TopBar)
+    corner(logoBox, 8)
+    local logoText = makeLabel(logoBox, brandInitials, {
+        Size = UDim2.fromScale(1, 1), Font = FONT_BOLD, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Center,
+    })
+    bindAccent(function()
+        logoBox.BackgroundColor3 = Theme.Accent:Lerp(Color3.new(0, 0, 0), 0.82)
+        logoText.TextColor3 = Theme.Accent:Lerp(Color3.new(1, 1, 1), 0.4)
+    end)
+    local brandTitle = makeLabel(TopBar, opts.Title or "Nova UI", {
+        Font = FONT_BOLD, TextSize = 16, TextTruncate = Enum.TextTruncate.AtEnd,
+    })
+    local brandSub = makeLabel(TopBar, opts.SubTitle or "", {
+        TextSize = 10, TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.AtEnd,
+    })
+    local pageTitle = makeLabel(TopBar, "", {
+        Position = UDim2.fromOffset(SIDEBAR_W + 16, 0), Size = UDim2.new(1, -(SIDEBAR_W + 16 + 110), 1, 0),
+        Font = FONT_BOLD, TextSize = 15, TextTruncate = Enum.TextTruncate.AtEnd,
+    })
+    local function layoutBrand(mini)
+        logoBox.Position = mini and UDim2.fromOffset(9, 6) or UDim2.fromOffset(15, 12)
+        brandTitle.Position = mini and UDim2.fromOffset(50, 5) or UDim2.fromOffset(57, 11)
+        brandTitle.Size = mini and UDim2.fromOffset(86, 18) or UDim2.fromOffset(SIDEBAR_W - 62, 20)
+        brandSub.Position = mini and UDim2.fromOffset(50, 24) or UDim2.fromOffset(57, 31)
+        brandSub.Size = mini and UDim2.fromOffset(86, 14) or UDim2.fromOffset(SIDEBAR_W - 62, 14)
+    end
+    layoutBrand(false)
+
+    -- botões minimizar / fechar (ícones desenhados com frames)
+    local function glyphLine(parent, x1, y1, x2, y2, thick)
+        local dx, dy = x2 - x1, y2 - y1
+        return new("Frame", {
+            Name = "ink", AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0,
+            BackgroundColor3 = Theme.SubText,
+            Position = UDim2.fromOffset((x1 + x2) / 2, (y1 + y2) / 2),
+            Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy), thick),
+            Rotation = math.deg(math.atan2(dy, dx)),
+        }, parent)
+    end
+    local function makeWinButton(kind, rightOffset)
+        local b = new("TextButton", {
+            Name = kind == "close" and "Close" or "Minimize",
+            AnchorPoint = Vector2.new(1, 0.5),
+            Position = UDim2.new(1, rightOffset, 0.5, 0),
+            Size = UDim2.fromOffset(34, 34),
+            BackgroundColor3 = kind == "close" and Color3.fromRGB(235, 80, 90) or Theme.ElementHover,
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            AutoButtonColor = false,
+            Text = "",
+        }, TopBar)
+        corner(b, 9)
+        local primary = new("Frame", {BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1)}, b)
+        local alt = nil
+        if kind == "close" then
+            glyphLine(primary, 12, 12, 22, 22, 2)
+            glyphLine(primary, 12, 22, 22, 12, 2)
+        else
+            glyphLine(primary, 11, 20, 23, 20, 2)
+            alt = new("Frame", {BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Visible = false}, b)
+            local sq = new("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+                Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, BorderSizePixel = 0,
+            }, alt)
+            corner(sq, 2)
+            stroke(sq, Theme.SubText, 1.8, 0)
+        end
+        local function paint(c)
+            for _, d in ipairs(b:GetDescendants()) do
+                if d:IsA("UIStroke") then
+                    d.Color = c
+                elseif d:IsA("Frame") and d.Name == "ink" then
+                    d.BackgroundColor3 = c
+                end
+            end
+        end
+        b.MouseEnter:Connect(function()
+            tween(b, 0.1, {BackgroundTransparency = 0.45})
+            paint(Color3.new(1, 1, 1))
+        end)
+        b.MouseLeave:Connect(function()
+            tween(b, 0.1, {BackgroundTransparency = 1})
+            paint(Theme.SubText)
+        end)
+        pressEffect(b)
+        return b, function(isAlt)
+            primary.Visible = not isAlt
+            if alt then
+                alt.Visible = isAlt
+            end
+        end
+    end
+    local closeBtn = makeWinButton("close", -10)
+    local minBtn, setMinGlyph = makeWinButton("min", -50)
+
+    -- conta do jogador (rodapé da barra lateral)
+    local accChip = new("Frame", {
+        Name = "AccountChip", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 8, 1, -8),
+        Size = UDim2.fromOffset(SIDEBAR_W - 16, ACC_H), BackgroundColor3 = Theme.NavActive,
+        BackgroundTransparency = 0.6, BorderSizePixel = 0,
+    }, Main)
+    corner(accChip, 8)
+    local avatar = new("ImageLabel", {
+        Position = UDim2.fromOffset(6, 5), Size = UDim2.fromOffset(28, 28),
+        BackgroundColor3 = Theme.Field, BorderSizePixel = 0, Image = "",
+    }, accChip)
+    new("UICorner", {CornerRadius = UDim.new(1, 0)}, avatar)
+    task.spawn(function()
+        local ok, img = pcall(function()
+            return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+        end)
+        if ok and img and avatar.Parent then
+            avatar.Image = img
+        end
+    end)
+    makeLabel(accChip, LocalPlayer.DisplayName, {
+        Position = UDim2.fromOffset(42, 3), Size = UDim2.new(1, -48, 0, 18), TextSize = 13,
+        TextTruncate = Enum.TextTruncate.AtEnd,
+    })
+    makeLabel(accChip, "@" .. LocalPlayer.Name, {
+        Position = UDim2.fromOffset(42, 20), Size = UDim2.new(1, -48, 0, 14), TextSize = 11,
+        TextColor3 = Theme.Muted, TextTruncate = Enum.TextTruncate.AtEnd,
+    })
 
     local Sidebar = new("ScrollingFrame", {
         Name = "Sidebar",
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         Position = UDim2.fromOffset(0, TOPBAR_H + 1),
-        Size = UDim2.new(0, SIDEBAR_W, 1, -(TOPBAR_H + 1)),
+        Size = UDim2.new(0, SIDEBAR_W, 1, -(TOPBAR_H + 1 + ACC_H + 16)),
         ScrollBarThickness = 0,
         CanvasSize = UDim2.new(),
         AutomaticCanvasSize = Enum.AutomaticSize.Y,
         ScrollingDirection = Enum.ScrollingDirection.Y,
     }, Main)
     new("UIListLayout", {Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder}, Sidebar)
-    padding(Sidebar, 8, 8, 8, 8)
-
-    new("Frame", {
-        BackgroundColor3 = Theme.Stroke,
-        BorderSizePixel = 0,
-        Position = UDim2.fromOffset(SIDEBAR_W, TOPBAR_H + 1),
-        Size = UDim2.new(0, 1, 1, -(TOPBAR_H + 1)),
-    }, Main)
+    padding(Sidebar, 7, 8, 7, 6)
 
     local Content = new("Frame", {
         Name = "Content",
@@ -1147,10 +1218,11 @@ function Nova.CreateWindow(opts)
         local w = math.max(math.min(baseW, (vp.X - 16) / sc), 260)
         local h = math.max(math.min(baseH, (vp.Y - 16) / sc), 200)
         fullH = h
-        local curH = minimized and (TOPBAR_H + 1) or h
-        Main.Size = UDim2.fromOffset(w, curH)
+        local curW = minimized and MINI_W or w
+        local curH = minimized and MINI_H or h
+        Main.Size = UDim2.fromOffset(curW, curH)
         scaleObj.Scale = sc
-        mainSize = Vector2.new(w * sc, curH * sc)
+        mainSize = Vector2.new(curW * sc, curH * sc)
         mainPos.x, mainPos.y = place(Main, mainPos.x, mainPos.y, mainSize)
     end
 
@@ -1164,7 +1236,7 @@ function Nova.CreateWindow(opts)
         Position = UDim2.new(1, -4, 1, -4),
         Size = UDim2.fromOffset(18, 18),
         BackgroundColor3 = Theme.Accent,
-        BackgroundTransparency = 0.5,
+        BackgroundTransparency = 0.72,
         BorderSizePixel = 0,
         AutoButtonColor = false,
         Text = "",
@@ -1197,6 +1269,26 @@ function Nova.CreateWindow(opts)
             mainSize = Vector2.new(w * sc, h * sc)
         end)
     end))
+
+    -- modo minimizado: vira uma barrinha pequena (logo + nome + restaurar/fechar)
+    local function applyMiniVisuals()
+        local on = minimized
+        sbClip.Visible = not on
+        tbClip.Visible = not on
+        sbLine.Visible = not on
+        tbLine.Visible = not on
+        brandLine.Visible = not on
+        accChip.Visible = not on
+        pageTitle.Visible = not on
+        Sidebar.Visible = not on
+        Content.Visible = not on
+        resizeGrip.Visible = not on
+        TopBar.Size = UDim2.new(1, 0, 0, on and MINI_H or TOPBAR_H)
+        brandSub.Text = on and "minimizado" or (opts.SubTitle or "")
+        layoutBrand(on)
+        setMinGlyph(on)
+    end
+
 
     local LAUNCHER_SIZE = Vector2.new(52, 52)
     local Launcher = new("ImageButton", {
@@ -1268,25 +1360,26 @@ function Nova.CreateWindow(opts)
 
     function SectionMT:AddSubSection(name, startOpen)
         local box = new("Frame", {
-            Name = "Sub_" .. tostring(name), BackgroundColor3 = Theme.Background, BackgroundTransparency = 0.4,
+            Name = "Sub_" .. tostring(name), BackgroundColor3 = Theme.Field, BackgroundTransparency = 0.55,
             BorderSizePixel = 0, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
             LayoutOrder = self:_nextOrder(),
         }, self._frame)
-        corner(box, 8)
+        corner(box, 10)
         stroke(box, Theme.Stroke, 1)
-        new("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}, box)
-        padding(box, 6, 6, 6, 6)
+        new("UIListLayout", {Padding = UDim.new(0, 0), SortOrder = Enum.SortOrder.LayoutOrder}, box)
+        padding(box, 0, 4, 0, 4)
         local open = startOpen ~= false
         local header = new("TextButton", {
             Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1, AutoButtonColor = false, Text = "",
             Font = FONT_BOLD, TextSize = 13, TextXAlignment = Enum.TextXAlignment.Left,
             TextTruncate = Enum.TextTruncate.AtEnd, LayoutOrder = 0,
         }, box)
+        new("UIPadding", {PaddingLeft = UDim.new(0, 12)}, header)
         local body = new("Frame", {
             BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y,
             LayoutOrder = 1, Visible = open,
         }, box)
-        new("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}, body)
+        new("UIListLayout", {Padding = UDim.new(0, 0), SortOrder = Enum.SortOrder.LayoutOrder}, body)
         local function render()
             header.Text = tostring(name)
             header.TextColor3 = open and Theme.Accent or Theme.Text
@@ -1301,16 +1394,26 @@ function Nova.CreateWindow(opts)
         return setmetatable({_frame = body, _page = self._page, _order = 0, _tabName = self._tabName}, SectionMT)
     end
 
+    -- linha separadora fina no topo de cada controle (menos o primeiro do cartão)
+    local function addDivider(frame)
+        if frame.LayoutOrder > 1 then
+            new("Frame", {
+                Name = "Divider", BackgroundColor3 = Theme.Divider, BorderSizePixel = 0,
+                Position = UDim2.fromOffset(12, 0), Size = UDim2.new(1, -24, 0, 1),
+            }, frame)
+        end
+    end
+
     function SectionMT:_row(height)
         local row = new("Frame", {
             BackgroundColor3 = Theme.Element,
-            BackgroundTransparency = 0.2,
+            BackgroundTransparency = 1,
             BorderSizePixel = 0,
             Size = UDim2.new(1, 0, 0, height or ROW_H),
             LayoutOrder = self:_nextOrder(),
         }, self._frame)
         corner(row, 6)
-        stroke(row, Theme.Stroke, 1, 0.35)
+        addDivider(row)
         return row
     end
 
@@ -1432,7 +1535,7 @@ function Nova.CreateWindow(opts)
             TextColor3 = Theme.SubText,
             LayoutOrder = self:_nextOrder(),
         })
-        padding(lbl, 4, 2, 4, 2)
+        padding(lbl, 12, 6, 12, 6)
         local el = {}
         function el:Set(t)
             lbl.Text = tostring(t)
@@ -1445,21 +1548,31 @@ function Nova.CreateWindow(opts)
 
     function SectionMT:AddButton(opts2)
         opts2 = opts2 or {}
-        local row = self:_row(ROW_H)
+        local row = self:_row(ROW_H + 6)
+        local face = new("Frame", {
+            Position = UDim2.fromOffset(12, 5),
+            Size = UDim2.new(1, -24, 1, -10),
+            BackgroundColor3 = Theme.Field,
+            BorderSizePixel = 0,
+        }, row)
+        corner(face, 7)
+        stroke(face, Theme.Stroke, 1, 0.2)
         local btn = new("TextButton", {
             Size = UDim2.fromScale(1, 1),
             BackgroundTransparency = 1,
             AutoButtonColor = false,
             Text = opts2.Name or "Botão",
             Font = FONT,
-            TextSize = 13,
+            TextSize = 14,
             TextColor3 = Theme.Text,
-        }, row)
-        local hv = hoverEffect(row, btn)
-        pressEffect(btn, row, 0.35)
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        }, face)
+        local hv = hoverEffect(face, btn)
+        face.BackgroundColor3 = Theme.Field
+        pressEffect(btn, face, 0.35)
         btn.MouseButton1Click:Connect(function()
-            row.BackgroundColor3 = Theme.Accent
-            tween(row, 0.3, {BackgroundColor3 = hv.over and Theme.ElementHover or Theme.Element})
+            face.BackgroundColor3 = Theme.Accent
+            tween(face, 0.3, {BackgroundColor3 = hv.over and Theme.ElementHover or Theme.Field})
             fire(opts2.Callback)
         end)
         local el = {}
@@ -1475,23 +1588,24 @@ function Nova.CreateWindow(opts)
         local row = self:_row(ROW_H)
         makeLabel(row, opts2.Name or "Toggle", {
             Position = UDim2.fromOffset(12, 0),
-            Size = UDim2.new(1, -72, 1, 0),
+            Size = UDim2.new(1, -68, 1, 0),
+            TextSize = 14,
             TextTruncate = Enum.TextTruncate.AtEnd,
         })
         local switchBg = new("Frame", {
             AnchorPoint = Vector2.new(1, 0.5),
-            Position = UDim2.new(1, -12, 0.5, 0),
-            Size = UDim2.fromOffset(40, 20),
+            Position = UDim2.new(1, -13, 0.5, 0),
+            Size = UDim2.fromOffset(29, 18),
             BackgroundColor3 = Theme.Off,
             BorderSizePixel = 0,
         }, row)
-        corner(switchBg, 10)
-        local switchGlow = stroke(switchBg, Theme.Accent, 2, 1)
+        corner(switchBg, 9)
+        local switchGlow = stroke(switchBg, Theme.Accent, 3, 1)
         local knob = new("Frame", {
             AnchorPoint = Vector2.new(0, 0.5),
-            Position = UDim2.new(0, 3, 0.5, 0),
+            Position = UDim2.new(0, 2, 0.5, 0),
             Size = UDim2.fromOffset(14, 14),
-            BackgroundColor3 = Color3.new(1, 1, 1),
+            BackgroundColor3 = Color3.fromRGB(133, 144, 156),
             BorderSizePixel = 0,
         }, switchBg)
         corner(knob, 7)
@@ -1505,22 +1619,22 @@ function Nova.CreateWindow(opts)
         pressEffect(click, row, 0.3)
 
         local function render(animate)
-            local goalPos = value and UDim2.new(1, -17, 0.5, 0) or UDim2.new(0, 3, 0.5, 0)
+            local goalPos = value and UDim2.new(1, -16, 0.5, 0) or UDim2.new(0, 2, 0.5, 0)
             local goalColor = value and Theme.Accent or Theme.Off
+            local knobColor = value and Color3.fromRGB(248, 249, 252) or Color3.fromRGB(133, 144, 156)
             switchGlow.Color = Theme.Accent
             if animate then
-                TweenService:Create(knob, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = goalPos}):Play()
+                TweenService:Create(knob, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = goalPos, BackgroundColor3 = knobColor}):Play()
                 tween(switchBg, 0.15, {BackgroundColor3 = goalColor})
                 if value then
-                    switchGlow.Transparency = 0.1
-                    tween(switchGlow, 0.5, {Transparency = 0.7})
-                else
-                    tween(switchGlow, 0.2, {Transparency = 1})
+                    switchGlow.Transparency = 0.6
+                    tween(switchGlow, 0.5, {Transparency = 1})
                 end
             else
                 knob.Position = goalPos
+                knob.BackgroundColor3 = knobColor
                 switchBg.BackgroundColor3 = goalColor
-                switchGlow.Transparency = value and 0.7 or 1
+                switchGlow.Transparency = 1
             end
         end
         bindAccent(function()
@@ -1569,37 +1683,45 @@ function Nova.CreateWindow(opts)
         end
 
         local value = snap(opts2.Default or minV)
-        local row = self:_row(52)
+        local row = self:_row(62)
         makeLabel(row, opts2.Name or "Slider", {
-            Position = UDim2.fromOffset(12, 6),
-            Size = UDim2.new(1, -90, 0, 20),
+            Position = UDim2.fromOffset(12, 8),
+            Size = UDim2.new(1, -96, 0, 22),
+            TextSize = 14,
             TextTruncate = Enum.TextTruncate.AtEnd,
         })
-        local valueLabel = makeLabel(row, "", {
+        local pill = new("Frame", {
             AnchorPoint = Vector2.new(1, 0),
-            Position = UDim2.new(1, -12, 0, 6),
-            Size = UDim2.fromOffset(70, 20),
-            TextXAlignment = Enum.TextXAlignment.Right,
+            Position = UDim2.new(1, -12, 0, 9),
+            Size = UDim2.fromOffset(66, 22),
+            BackgroundColor3 = Theme.Field,
+            BorderSizePixel = 0,
+        }, row)
+        corner(pill, 5)
+        local valueLabel = makeLabel(pill, "", {
+            Size = UDim2.fromScale(1, 1),
+            TextXAlignment = Enum.TextXAlignment.Center,
+            TextSize = 13,
             TextColor3 = Theme.SubText,
         })
         local bar = new("Frame", {
-            Position = UDim2.new(0, 12, 0, 36),
-            Size = UDim2.new(1, -24, 0, 6),
+            Position = UDim2.new(0, 12, 0, 45),
+            Size = UDim2.new(1, -24, 0, 4),
             BackgroundColor3 = Theme.Off,
             BorderSizePixel = 0,
         }, row)
-        corner(bar, 3)
+        corner(bar, 2)
         local fill = new("Frame", {
             Size = UDim2.new(0, 0, 1, 0),
             BackgroundColor3 = Theme.Accent,
             BorderSizePixel = 0,
         }, bar)
-        corner(fill, 3)
+        corner(fill, 2)
         local knob = new("Frame", {
             AnchorPoint = Vector2.new(0.5, 0.5),
             Position = UDim2.new(0, 0, 0.5, 0),
-            Size = UDim2.fromOffset(14, 14),
-            BackgroundColor3 = Color3.new(1, 1, 1),
+            Size = UDim2.fromOffset(12, 12),
+            BackgroundColor3 = Color3.fromRGB(247, 248, 252),
             BorderSizePixel = 0,
         }, bar)
         new("UICorner", {CornerRadius = UDim.new(1, 0)}, knob)
@@ -1608,8 +1730,8 @@ function Nova.CreateWindow(opts)
         end)
         local hit = new("TextButton", {
             BackgroundTransparency = 1,
-            Position = UDim2.fromOffset(0, 24),
-            Size = UDim2.new(1, 0, 0, 28),
+            Position = UDim2.fromOffset(0, 30),
+            Size = UDim2.new(1, 0, 0, 32),
             Text = "",
             ZIndex = 2,
         }, row)
@@ -1650,11 +1772,11 @@ function Nova.CreateWindow(opts)
                 end
             end
             apply(input)
-            tween(knob, 0.12, {Size = UDim2.fromOffset(20, 20)})
+            tween(knob, 0.12, {Size = UDim2.fromOffset(18, 18)})
             tween(valueLabel, 0.12, {TextColor3 = Theme.Accent})
             beginDrag(input, apply, function()
                 page.ScrollingEnabled = true
-                TweenService:Create(knob, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.fromOffset(14, 14)}):Play()
+                TweenService:Create(knob, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size = UDim2.fromOffset(12, 12)}):Play()
                 tween(valueLabel, 0.25, {TextColor3 = Theme.SubText})
             end)
         end)
@@ -1670,7 +1792,7 @@ function Nova.CreateWindow(opts)
         local value
 
         local row = self:_row(ROW_H)
-        makeLabel(row, opts2.Name or "Entrada", {
+        makeLabel(row, opts2.Name or "Entrada", {TextSize = 14,
             Position = UDim2.fromOffset(12, 0),
             Size = UDim2.new(0.5, -12, 1, 0),
             TextTruncate = Enum.TextTruncate.AtEnd,
@@ -1679,7 +1801,7 @@ function Nova.CreateWindow(opts)
             AnchorPoint = Vector2.new(1, 0.5),
             Position = UDim2.new(1, -6, 0.5, 0),
             Size = UDim2.new(0.5, -6, 1, -12),
-            BackgroundColor3 = Theme.Background,
+            BackgroundColor3 = Theme.Field,
             BorderSizePixel = 0,
             ClearTextOnFocus = false,
             ClipsDescendants = true,
@@ -1797,7 +1919,7 @@ function Nova.CreateWindow(opts)
         })
         local badge = new("Frame", {
             AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -34, 0.5, 0),
-            Size = UDim2.fromOffset(52, 20), BackgroundColor3 = Theme.Background, BorderSizePixel = 0,
+            Size = UDim2.fromOffset(52, 20), BackgroundColor3 = Theme.Field, BorderSizePixel = 0,
         }, header)
         corner(badge, 10)
         local badgeTxt = makeLabel(badge, "0", {
@@ -1854,7 +1976,7 @@ function Nova.CreateWindow(opts)
         local segOne, segMulti
         if canMulti then
             local seg = new("Frame", {
-                Size = UDim2.new(1, 0, 0, 32), BackgroundColor3 = Theme.Background, BorderSizePixel = 0,
+                Size = UDim2.new(1, 0, 0, 32), BackgroundColor3 = Theme.Field, BorderSizePixel = 0,
                 LayoutOrder = 1,
             }, body)
             corner(seg, 8)
@@ -1960,7 +2082,7 @@ function Nova.CreateWindow(opts)
             else
                 badgeTxt.Text = tostring(#items)
                 badgeTxt.TextColor3 = Theme.SubText
-                badge.BackgroundColor3 = Theme.Background
+                badge.BackgroundColor3 = Theme.Field
             end
 
             body.Visible = open
@@ -2055,7 +2177,7 @@ function Nova.CreateWindow(opts)
 
                 local del = new("TextButton", {
                     AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -8, 0.5, 0),
-                    Size = UDim2.fromOffset(26, 26), BackgroundColor3 = Theme.Background,
+                    Size = UDim2.fromOffset(26, 26), BackgroundColor3 = Theme.Field,
                     BorderSizePixel = 0, AutoButtonColor = false, Text = "✕", Font = FONT_BOLD,
                     TextSize = 12, TextColor3 = DANGER,
                 }, line)
@@ -2065,7 +2187,7 @@ function Nova.CreateWindow(opts)
                     del.TextColor3 = WHITE
                 end)
                 del.MouseLeave:Connect(function()
-                    tween(del, 0.1, {BackgroundColor3 = Theme.Background})
+                    tween(del, 0.1, {BackgroundColor3 = Theme.Field})
                     del.TextColor3 = DANGER
                 end)
                 del.MouseButton1Click:Connect(function()
@@ -2179,7 +2301,7 @@ function Nova.CreateWindow(opts)
 
         local row = self:_row(ROW_H)
         row.ClipsDescendants = true
-        makeLabel(row, opts2.Name or "Cor", {
+        makeLabel(row, opts2.Name or "Cor", {TextSize = 14,
             Position = UDim2.fromOffset(12, 0),
             Size = UDim2.new(1, -70, 0, ROW_H),
             TextTruncate = Enum.TextTruncate.AtEnd,
@@ -2511,14 +2633,15 @@ function Nova.CreateWindow(opts)
 
         local wrapper = new("Frame", {
             BackgroundColor3 = Theme.Element,
-            BackgroundTransparency = 0.2,
+            BackgroundTransparency = 1,
             BorderSizePixel = 0,
             ClipsDescendants = true,
             Size = UDim2.new(1, 0, 0, ROW_H),
             LayoutOrder = self:_nextOrder(),
         }, self._frame)
         corner(wrapper, 6)
-        makeLabel(wrapper, opts2.Name or "Lista", {
+        addDivider(wrapper)
+        makeLabel(wrapper, opts2.Name or "Lista", {TextSize = 14,
             Position = UDim2.fromOffset(12, 0),
             Size = UDim2.new(0.5, -12, 0, ROW_H),
             TextTruncate = Enum.TextTruncate.AtEnd,
@@ -2553,7 +2676,7 @@ function Nova.CreateWindow(opts)
         if opts2.Searchable ~= false then
             searchBox = new("TextBox", {
                 Position = UDim2.new(0, 6, 0, y), Size = UDim2.new(1, -12, 0, SEARCH_H),
-                BackgroundColor3 = Theme.Background, BorderSizePixel = 0, ClearTextOnFocus = false,
+                BackgroundColor3 = Theme.Field, BorderSizePixel = 0, ClearTextOnFocus = false,
                 PlaceholderText = "Pesquisar...", PlaceholderColor3 = Theme.SubText, Text = "",
                 Font = FONT, TextSize = 13, TextColor3 = Theme.Text, TextXAlignment = Enum.TextXAlignment.Left,
             }, wrapper)
@@ -2569,7 +2692,7 @@ function Nova.CreateWindow(opts)
         }, bar)
         local function barButton(text, order)
             local b = new("TextButton", {
-                LayoutOrder = order, Size = UDim2.new(1 / 3, -3, 1, 0), BackgroundColor3 = Theme.Background,
+                LayoutOrder = order, Size = UDim2.new(1 / 3, -3, 1, 0), BackgroundColor3 = Theme.Field,
                 BorderSizePixel = 0, AutoButtonColor = true, Text = text, Font = FONT_BOLD, TextSize = 12,
                 TextColor3 = Theme.Text,
             }, bar)
@@ -2582,7 +2705,7 @@ function Nova.CreateWindow(opts)
         y = y + BAR_H + 4
         local listY = y
         local list = new("ScrollingFrame", {
-            Position = UDim2.new(0, 6, 0, listY), Size = UDim2.new(1, -12, 0, STEP + 4), BackgroundColor3 = Theme.Background,
+            Position = UDim2.new(0, 6, 0, listY), Size = UDim2.new(1, -12, 0, STEP + 4), BackgroundColor3 = Theme.Field,
             BorderSizePixel = 0, ScrollBarThickness = 3, CanvasSize = UDim2.new(),
             ScrollingDirection = Enum.ScrollingDirection.Y,
         }, wrapper)
@@ -3008,15 +3131,16 @@ function Nova.CreateWindow(opts)
 
         local wrapper = new("Frame", {
             BackgroundColor3 = Theme.Element,
+            BackgroundTransparency = 1,
             BorderSizePixel = 0,
             ClipsDescendants = true,
             Size = UDim2.new(1, 0, 0, ROW_H),
             LayoutOrder = self:_nextOrder(),
         }, self._frame)
         corner(wrapper, 6)
-        stroke(wrapper, Theme.Stroke, 1, 0.35)
+        addDivider(wrapper)
 
-        makeLabel(wrapper, opts2.Name or "Lista", {
+        makeLabel(wrapper, opts2.Name or "Lista", {TextSize = 14,
             Position = UDim2.fromOffset(12, 0),
             Size = UDim2.new(0.5, -12, 0, ROW_H),
             TextTruncate = Enum.TextTruncate.AtEnd,
@@ -3025,7 +3149,7 @@ function Nova.CreateWindow(opts)
             AnchorPoint = Vector2.new(1, 0.5),
             Position = UDim2.new(1, -8, 0, ROW_H / 2),
             Size = UDim2.fromOffset(104, 26),
-            BackgroundColor3 = Theme.Background,
+            BackgroundColor3 = Theme.Field,
             BorderSizePixel = 0,
         }, wrapper)
         corner(valueBox, 5)
@@ -3074,7 +3198,7 @@ function Nova.CreateWindow(opts)
         local list = new("ScrollingFrame", {
             Position = UDim2.new(0, 6, 0, ROW_H + 2),
             Size = UDim2.new(1, -12, 0, 0),
-            BackgroundColor3 = Theme.Background,
+            BackgroundColor3 = Theme.Field,
             BorderSizePixel = 0,
             ScrollBarThickness = 3,
             CanvasSize = UDim2.new(),
@@ -3279,7 +3403,7 @@ function Nova.CreateWindow(opts)
         opts2 = opts2 or {}
         local key = toKeyCode(opts2.Default)
         local row = self:_row(ROW_H)
-        makeLabel(row, opts2.Name or "Tecla", {
+        makeLabel(row, opts2.Name or "Tecla", {TextSize = 14,
             Position = UDim2.fromOffset(12, 0),
             Size = UDim2.new(1, -120, 1, 0),
             TextTruncate = Enum.TextTruncate.AtEnd,
@@ -3288,7 +3412,7 @@ function Nova.CreateWindow(opts)
             AnchorPoint = Vector2.new(1, 0.5),
             Position = UDim2.new(1, -6, 0.5, 0),
             Size = UDim2.fromOffset(96, 26),
-            BackgroundColor3 = Theme.Background,
+            BackgroundColor3 = Theme.Field,
             BorderSizePixel = 0,
             AutoButtonColor = false,
             Text = "",
@@ -3374,7 +3498,7 @@ function Nova.CreateWindow(opts)
         local btn = new("TextButton", {
             Name = "Tab_" .. tostring(name),
             Size = UDim2.new(1, 0, 0, 34),
-            BackgroundColor3 = Theme.Element,
+            BackgroundColor3 = Theme.NavActive,
             BackgroundTransparency = 1,
             BorderSizePixel = 0,
             AutoButtonColor = false,
@@ -3400,6 +3524,7 @@ function Nova.CreateWindow(opts)
         local text = makeLabel(btn, hasIcon and cleanName or tostring(name), {
             Position = UDim2.fromOffset(hasIcon and 38 or 12, 0),
             Size = UDim2.new(1, hasIcon and -42 or -16, 1, 0),
+            TextSize = 14,
             TextColor3 = Theme.SubText,
             TextTruncate = Enum.TextTruncate.AtEnd,
         })
@@ -3427,7 +3552,7 @@ function Nova.CreateWindow(opts)
             ScrollingDirection = Enum.ScrollingDirection.Y,
             Visible = false,
         }, Content)
-        new("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, page)
+        new("UIListLayout", {Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder}, page)
         padding(page, 8, 8, 10, 8)
         Tab.Page = page
         local columns
@@ -3437,16 +3562,16 @@ function Nova.CreateWindow(opts)
                 AutomaticSize = Enum.AutomaticSize.Y,
             }, page)
             new("UIListLayout", {
-                FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8),
+                FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10),
                 SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Top,
             }, grid)
             columns = {}
             for i = 1, 2 do
                 columns[i] = new("Frame", {
-                    Name = "Col" .. i, BackgroundTransparency = 1, Size = UDim2.new(0.5, -4, 0, 0),
+                    Name = "Col" .. i, BackgroundTransparency = 1, Size = UDim2.new(0.5, -5, 0, 0),
                     AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = i,
                 }, grid)
-                new("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, columns[i])
+                new("UIListLayout", {Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder}, columns[i])
             end
         end
         bindAccent(function()
@@ -3457,7 +3582,10 @@ function Nova.CreateWindow(opts)
         Tab._setSelected = function(on)
             tabOn = on
             page.Visible = on
-            indicator.Visible = on
+            indicator.Visible = false
+            if on then
+                pageTitle.Text = cleanName
+            end
             tween(btn, 0.15, {BackgroundTransparency = on and 0 or 1})
             tween(text, 0.15, {TextColor3 = on and Theme.Text or Theme.SubText})
             if tabIcon then
@@ -3494,27 +3622,27 @@ function Nova.CreateWindow(opts)
             local frame = new("Frame", {
                 Name = "Section_" .. tostring(secName),
                 BackgroundColor3 = Theme.Surface,
-                BackgroundTransparency = 0.35,
+                BackgroundTransparency = 0.1,
                 BorderSizePixel = 0,
                 Size = UDim2.new(1, 0, 0, 0),
                 AutomaticSize = Enum.AutomaticSize.Y,
                 LayoutOrder = #Tab.Sections + 1,
             }, holder)
-            corner(frame, 10)
+            corner(frame, 14)
             local secStroke = stroke(frame, Theme.Stroke, 1)
-            new("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}, frame)
-            padding(frame, 8, 8, 8, 8)
+            new("UIListLayout", {Padding = UDim.new(0, 0), SortOrder = Enum.SortOrder.LayoutOrder}, frame)
+            padding(frame, 0, 6, 0, 6)
 
             local body = frame
             if collapsible then
                 local open = startOpen == true
                 local header = new("TextButton", {
-                    Name = "Header", Size = UDim2.new(1, 0, 0, 26), BackgroundTransparency = 1,
-                    AutoButtonColor = false, Font = FONT_BOLD, TextSize = 13, TextColor3 = Theme.Text,
+                    Name = "Header", Size = UDim2.new(1, 0, 0, 32), BackgroundTransparency = 1,
+                    AutoButtonColor = false, Font = FONT_BOLD, TextSize = 14, TextColor3 = Theme.Text,
                     TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd,
                     LayoutOrder = 0, Text = "",
                 }, frame)
-                new("UIPadding", {PaddingRight = UDim.new(0, 40)}, header)
+                new("UIPadding", {PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 40)}, header)
                 pressEffect(header, header, false)
                 local pin = new("TextButton", {
                     Name = "PinFloat", AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 36, 0.5, 0),
@@ -3525,7 +3653,7 @@ function Nova.CreateWindow(opts)
                     Name = "Body", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 0),
                     AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1, Visible = open,
                 }, frame)
-                local bodyLayout = new("UIListLayout", {Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder}, body)
+                local bodyLayout = new("UIListLayout", {Padding = UDim.new(0, 0), SortOrder = Enum.SortOrder.LayoutOrder}, body)
 
                 local floating = false
                 local holderStroke = nil
@@ -3620,7 +3748,7 @@ function Nova.CreateWindow(opts)
                     })
                     local dockBtn = new("TextButton", {
                         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -3, 0.5, 0), Size = UDim2.fromOffset(58, 22),
-                        BackgroundColor3 = Theme.Background, Text = "↩ Fixar", Font = FONT_BOLD, TextSize = 11,
+                        BackgroundColor3 = Theme.Field, Text = "↩ Fixar", Font = FONT_BOLD, TextSize = 11,
                         TextColor3 = Theme.Text, AutoButtonColor = false,
                     }, bar)
                     corner(dockBtn, 6)
@@ -3628,7 +3756,7 @@ function Nova.CreateWindow(opts)
                     dockBtn.MouseButton1Click:Connect(dock)
                     local miniBtn = new("TextButton", {
                         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -66, 0.5, 0), Size = UDim2.fromOffset(28, 22),
-                        BackgroundColor3 = Theme.Background, Text = "—", Font = FONT_BOLD, TextSize = 12,
+                        BackgroundColor3 = Theme.Field, Text = "—", Font = FONT_BOLD, TextSize = 12,
                         TextColor3 = Theme.Accent, AutoButtonColor = false,
                     }, bar)
                     corner(miniBtn, 6)
@@ -3749,6 +3877,7 @@ function Nova.CreateWindow(opts)
                     TextColor3 = Theme.Accent,
                     LayoutOrder = 0,
                 })
+                padding(header, 12, 0, 0, 0)
                 bindAccent(function()
                     header.TextColor3 = Theme.Accent
                 end)
@@ -4037,34 +4166,20 @@ function Nova.CreateWindow(opts)
 
     minBtn.MouseButton1Click:Connect(function()
         minimized = not minimized
-        minBtn.Text = minimized and "+" or "—"
-        resizeGrip.Visible = not minimized
-        Sidebar.Visible = not minimized
-        Content.Visible = not minimized
-        local sc = autoScale()
-        local curH = minimized and (TOPBAR_H + 1) or fullH
-        mainSize = Vector2.new(mainSize.X, curH * sc)
-        tween(Main, 0.25, {Size = UDim2.fromOffset(Main.Size.X.Offset, curH)})
-        mainPos.x, mainPos.y = place(Main, mainPos.x, mainPos.y, mainSize)
+        applyMiniVisuals()
+        fitWindow()
     end)
-    local closeArmed = false
     closeBtn.MouseButton1Click:Connect(function()
-        if not closeArmed then
-            closeArmed = true
-            closeBtn.Text = "?"
-            closeBtn.BackgroundColor3 = Color3.fromRGB(220, 70, 80)
-            closeBtn.TextColor3 = Color3.new(1, 1, 1)
-            Window:Notify({Title = "Fechar a interface?", Content = "Toque no X de novo para fechar de vez.", Type = "warning", Duration = 2.5, Force = true})
-            task.delay(2.5, function()
-                closeArmed = false
-                if alive then
-                    closeBtn.Text = "X"
-                    tween(closeBtn, 0.15, {BackgroundColor3 = Theme.Element, TextColor3 = Theme.SubText})
-                end
-            end)
-            return
+        if minimized then
+            minimized = false
+            applyMiniVisuals()
+            fitWindow()
         end
-        Window:Destroy()
+        if not Launcher.Visible then
+            Launcher.Visible = true
+        end
+        Window:SetVisible(false)
+        Window:Notify({Title = "Menu fechado", Content = "Toque no botão flutuante para abrir de novo.", Type = "info", Duration = 2.5})
     end)
 
     fitWindow()
@@ -4188,7 +4303,7 @@ local Win = Nova.CreateWindow({
     SubTitle = "Universal · Multi-Game",
     ConfigName = "RN_TEAM_SAVE",
     ToggleKey = Enum.KeyCode.RightShift,
-    Accent = Color3.fromRGB(225, 29, 46),
+    Accent = Color3.fromRGB(75, 126, 255),
 })
 local F = Win.Flags
 ENV.RN_Data = {Config = F}
@@ -6546,40 +6661,144 @@ do
     local OFFSET = Vector3.new(1.75, 0.4, 0)
     local TOGGLE_KEYS = {[Enum.KeyCode.Z] = true, [Enum.KeyCode.LeftShift] = true}
     local BIND = "RNTeamShiftLockStep"
-    local COL_OFF = Color3.fromRGB(120, 120, 120)
-    local COL_ON = Color3.fromRGB(90, 220, 140)
 
     local enabled = false
+    local flip
 
     local gui = Instance.new("ScreenGui")
     gui.Name = "RNTeamShiftLockGui"
     gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
     gui.DisplayOrder = 50
 
+    local BTN = 60
     local btn = Instance.new("TextButton")
     btn.Name = "Lock"
-    btn.AnchorPoint = Vector2.new(1, 1)
-    btn.Position = UDim2.new(1, -16, 1, -110)
-    btn.Size = UDim2.fromOffset(48, 48)
-    btn.BackgroundColor3 = Color3.fromRGB(27, 52, 65)
-    btn.BackgroundTransparency = 0.25
-    btn.AutoButtonColor = true
-    btn.Text = "LOCK"
-    btn.TextSize = 11
-    btn.Font = Enum.Font.GothamBold
-    btn.TextColor3 = Color3.new(1, 1, 1)
+    btn.AnchorPoint = Vector2.new(0, 0)
+    btn.Size = UDim2.fromOffset(BTN, BTN)
+    btn.BackgroundTransparency = 1
+    btn.BorderSizePixel = 0
+    btn.AutoButtonColor = false
+    btn.Text = ""
     btn.Parent = gui
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
 
-    local stroke = Instance.new("UIStroke", btn)
-    stroke.Thickness = 2
-    stroke.Color = COL_OFF
+    -- ícone igual à foto: anel branco vazado com contorno escuro + 4 pontas (N/L/S/O)
+    local DARK = Color3.fromRGB(58, 62, 68)
+    local FILL_OFF = Color3.fromRGB(236, 238, 242)
+    local FILL_ON = Color3.fromRGB(150, 236, 188)
+    local tinted = {}
+    local C = BTN / 2
+
+    local function box(w, h, cx, cy, radius, color, tint)
+        local f = Instance.new("Frame")
+        f.AnchorPoint = Vector2.new(0.5, 0.5)
+        f.Position = UDim2.fromOffset(cx, cy)
+        f.Size = UDim2.fromOffset(w, h)
+        f.BorderSizePixel = 0
+        f.BackgroundColor3 = color
+        Instance.new("UICorner", f).CornerRadius = radius
+        if tint then
+            table.insert(tinted, {f, "BackgroundColor3"})
+        end
+        f.Parent = btn
+        return f
+    end
+
+    local function ringStroke(diam, thick, color, tint)
+        local f = Instance.new("Frame")
+        f.AnchorPoint = Vector2.new(0.5, 0.5)
+        f.Position = UDim2.fromOffset(C, C)
+        f.Size = UDim2.fromOffset(diam, diam)
+        f.BackgroundTransparency = 1
+        f.BorderSizePixel = 0
+        Instance.new("UICorner", f).CornerRadius = UDim.new(0.5, 0)
+        local st = Instance.new("UIStroke")
+        st.Thickness = thick
+        st.Color = color
+        st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        st.Parent = f
+        if tint then
+            table.insert(tinted, {st, "Color"})
+        end
+        f.Parent = btn
+        return f
+    end
+
+    local TR = UDim.new(0, 2)
+    local TICK_R, TICK_L, TICK_W = 21, 8, 7
+    -- 1) contorno escuro das pontas
+    for _, d in ipairs({{0, -1}, {0, 1}, {-1, 0}, {1, 0}}) do
+        local horiz = d[1] ~= 0
+        box(horiz and (TICK_L + 5) or (TICK_W + 5), horiz and (TICK_W + 5) or (TICK_L + 5),
+            C + d[1] * TICK_R, C + d[2] * TICK_R, TR, DARK, false)
+    end
+    -- 2) contorno externo + anel branco
+    ringStroke(41, 3, DARK, false)
+    ringStroke(30, 5.5, FILL_OFF, true)
+    -- 3) pontas brancas (cobrem o contorno e fundem com o anel)
+    for _, d in ipairs({{0, -1}, {0, 1}, {-1, 0}, {1, 0}}) do
+        local horiz = d[1] ~= 0
+        box(horiz and TICK_L or TICK_W, horiz and TICK_W or TICK_L,
+            C + d[1] * TICK_R, C + d[2] * TICK_R, TR, FILL_OFF, true)
+    end
+    -- 4) contorno interno do furo
+    ringStroke(24, 3, DARK, false)
+
+    -- posição inicial: TOPO da tela (direita); arrastável e salva na config
+    local pos = {x = 0, y = 0}
+    local function defaultPos()
+        local vp = Win._viewport()
+        return vp.X - BTN - 24, 10
+    end
+    local function applyPos(x, y)
+        pos.x, pos.y = Win._place(btn, x, y, Vector2.new(BTN, BTN))
+    end
+    do
+        local sv = Win.Saved and Win.Saved.sl_btn_pos
+        local vp = Win._viewport()
+        if type(sv) == "table" and tonumber(sv[1]) and tonumber(sv[2]) then
+            applyPos(tonumber(sv[1]) * vp.X, tonumber(sv[2]) * vp.Y)
+        else
+            applyPos(defaultPos())
+        end
+    end
+    do
+        local posEl = {Name = "Posição do botão Shift Lock", NoLog = true}
+        function posEl:Get()
+            local vp = Win._viewport()
+            return {math.floor(pos.x / math.max(vp.X, 1) * 1000 + 0.5) / 1000,
+                    math.floor(pos.y / math.max(vp.Y, 1) * 1000 + 0.5) / 1000}
+        end
+        posEl.Serialize = posEl.Get
+        function posEl:Set(v)
+            local vp = Win._viewport()
+            if type(v) == "table" and tonumber(v[1]) and tonumber(v[2]) then
+                applyPos(tonumber(v[1]) * vp.X, tonumber(v[2]) * vp.Y)
+            else
+                applyPos(defaultPos())
+            end
+        end
+        posEl.Default = {}
+        Win.Elements.sl_btn_pos = posEl
+    end
+    connect(Win.Root:GetPropertyChangedSignal("AbsoluteSize"), function()
+        applyPos(pos.x, pos.y)
+    end)
+    -- arrastar pela tela; toque simples liga/desliga
+    Win._makeDraggable(btn, btn, pos, function()
+        return Vector2.new(BTN, BTN)
+    end, function()
+        flip()
+    end, nil, function()
+        pcall(function() Win:Save() end)
+    end)
 
     local mounted = mountGui(gui)
 
     local function paint()
-        stroke.Color = enabled and COL_ON or COL_OFF
-        btn.TextColor3 = enabled and COL_ON or Color3.new(1, 1, 1)
+        for _, t in ipairs(tinted) do
+            t[1][t[2]] = enabled and FILL_ON or FILL_OFF
+        end
     end
 
     local function release()
@@ -6602,7 +6821,7 @@ do
         end
     end
 
-    local function flip()
+    flip = function()
         local target = not enabled
         local el = Win.Elements.sl_on
         if el then
@@ -6624,8 +6843,6 @@ do
         end,
     })
     s:AddToggle({Name = "Atalho Z / Shift (PC)", Flag = "sl_key", Default = true, Feature = false})
-
-    connect(btn.Activated, flip)
 
     connect(UserInputService.InputBegan, function(input, gp)
         if gp or F.sl_key == false then
@@ -7633,6 +7850,7 @@ do
     f:AddToggle({Name = "Voo", Flag = "fly_on", Default = false})
     f:AddToggle({Name = "Mostrar barra de Fly", Flag = "flybar_show", Default = true, Feature = false})
     f:AddSlider({Name = "Velocidade de voo", Flag = "fly_speed", Min = 1, Max = 1000, Default = 60, Step = 1})
+    f:AddSlider({Name = "Tamanho dos botões do Fly", Flag = "fly_btn_size", Min = 50, Max = 200, Default = 100, Step = 5, Suffix = "%"})
     f:AddToggle({Name = "AntiVoid (voltar ao último ponto seguro)", Flag = "antivoid", Default = false})
     f:AddToggle({Name = "Alterar gravidade do mapa", Flag = "grav_on", Default = false})
     f:AddSlider({Name = "Gravidade", Flag = "grav", Min = 0, Max = 196, Default = 196, Step = 1})
@@ -7709,17 +7927,40 @@ do
     end
 
     local fly = {bv = nil, bg = nil, root = nil, up = false, down = false}
+    local FLY_BASE = 0.85
+    local FLYUI_W, FLYUI_H = 48, 122
+    local FLYBAR_W, FLYBAR_H = 290, 46
+    local function flyScaleValue()
+        return math.clamp((tonumber(F.fly_btn_size) or 100) / 100, 0.5, 2) * FLY_BASE
+    end
     local flyUi = new("Frame", {
-        Name = "RN_FlyControls", BackgroundTransparency = 1, Size = UDim2.fromOffset(60, 130),
-        AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -16, 1, -150), Visible = false, ZIndex = 4,
+        Name = "RN_FlyControls", BackgroundTransparency = 1, Size = UDim2.fromOffset(FLYUI_W, FLYUI_H),
+        AnchorPoint = Vector2.new(0, 0), Visible = false, ZIndex = 4,
     }, Root)
+    local flyUiScale = new("UIScale", {Scale = flyScaleValue()}, flyUi)
+    local flyPos = {x = 0, y = 0}
+    do
+        local vp = Win._viewport()
+        local sc = flyScaleValue()
+        flyPos.x, flyPos.y = Win._place(flyUi, vp.X - FLYUI_W * sc - 16, vp.Y - FLYUI_H * sc - 150, Vector2.new(FLYUI_W * sc, FLYUI_H * sc))
+    end
+    local flyGrip = new("TextButton", {
+        Name = "Grip", Size = UDim2.fromOffset(FLYUI_W, 16), Position = UDim2.fromOffset(0, 0), BackgroundColor3 = Theme.Surface,
+        BackgroundTransparency = 0.2, AutoButtonColor = false, Text = "⋯", Font = FONT_BOLD, TextSize = 14,
+        TextColor3 = Theme.SubText, ZIndex = 5,
+    }, flyUi)
+    corner(flyGrip, 8)
+    stroke(flyGrip, Theme.Accent, 1, 0.4)
+    Win._makeDraggable(flyGrip, flyUi, flyPos, function()
+        return flyUi.AbsoluteSize
+    end)
     local function flyButton(text, y, key)
         local b = new("TextButton", {
-            Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(0, y), BackgroundColor3 = Theme.Surface,
-            BackgroundTransparency = 0.2, Text = text, Font = FONT_BOLD, TextSize = 12, TextColor3 = Theme.Text,
+            Size = UDim2.fromOffset(FLYUI_W, 48), Position = UDim2.fromOffset(0, y), BackgroundColor3 = Theme.Surface,
+            BackgroundTransparency = 0.2, Text = text, Font = FONT_BOLD, TextSize = 11, TextColor3 = Theme.Text,
             AutoButtonColor = true, ZIndex = 4,
         }, flyUi)
-        corner(b, 30)
+        corner(b, 24)
         stroke(b, Theme.Accent, 1.5)
         b.InputBegan:Connect(function(i)
             if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -7732,8 +7973,8 @@ do
             end
         end)
     end
-    flyButton("SOBE", 0, "up")
-    flyButton("DESCE", 70, "down")
+    flyButton("SOBE", 20, "up")
+    flyButton("DESCE", 74, "down")
 
     local function flyCleanup(hum)
         for _, k in ipairs({"bv", "bg"}) do
@@ -7791,29 +8032,34 @@ do
 
     local vp0 = Win._viewport()
     local flyBar = new("Frame", {
-        Name = "RN_FlyBar", Size = UDim2.fromOffset(268, 46), BackgroundColor3 = Theme.Surface,
+        Name = "RN_FlyBar", Size = UDim2.fromOffset(FLYBAR_W, FLYBAR_H), BackgroundColor3 = Theme.Surface,
         BackgroundTransparency = 0.15, BorderSizePixel = 0, Active = true, ZIndex = 6,
     }, Root)
     corner(flyBar, 12)
+    local flyBarScale = new("UIScale", {Scale = flyScaleValue()}, flyBar)
     local flyStroke = stroke(flyBar, Theme.Accent, 1.5, 0.15)
     Win.BindAccent(function()
         flyStroke.Color = Theme.Accent
     end)
     local flyBtn = new("TextButton", {
-        Position = UDim2.fromOffset(7, 7), Size = UDim2.fromOffset(96, 32), BackgroundColor3 = Theme.Element,
+        Position = UDim2.fromOffset(29, 7), Size = UDim2.fromOffset(96, 32), BackgroundColor3 = Theme.Element,
         AutoButtonColor = false, Text = "FLY: OFF", Font = FONT_BOLD, TextSize = 12, TextColor3 = Theme.Text, ZIndex = 7,
     }, flyBar)
     corner(flyBtn, 7)
     local speedBox = new("TextBox", {
-        Position = UDim2.fromOffset(109, 7), Size = UDim2.fromOffset(90, 32), BackgroundColor3 = Theme.Background,
+        Position = UDim2.fromOffset(131, 7), Size = UDim2.fromOffset(90, 32), BackgroundColor3 = Theme.Background,
         Text = "60", ClearTextOnFocus = false, Font = FONT, TextSize = 13, TextColor3 = Theme.Text, ZIndex = 7,
     }, flyBar)
     corner(speedBox, 7)
     local hideBtn = new("TextButton", {
-        Position = UDim2.fromOffset(205, 7), Size = UDim2.fromOffset(56, 32), BackgroundColor3 = Color3.fromRGB(150, 50, 60),
+        Position = UDim2.fromOffset(227, 7), Size = UDim2.fromOffset(56, 32), BackgroundColor3 = Color3.fromRGB(150, 50, 60),
         Text = "X", Font = FONT_BOLD, TextSize = 13, TextColor3 = Color3.new(1, 1, 1), ZIndex = 7,
     }, flyBar)
     corner(hideBtn, 7)
+    local flyBarGrip = new("TextButton", {
+        Name = "Grip", Position = UDim2.fromOffset(3, 7), Size = UDim2.fromOffset(22, 32), BackgroundTransparency = 1,
+        AutoButtonColor = false, Text = "⋮⋮", Font = FONT_BOLD, TextSize = 12, TextColor3 = Theme.SubText, ZIndex = 7,
+    }, flyBar)
     Win.PressEffect(flyBtn)
     Win.PressEffect(hideBtn)
     do
@@ -7846,14 +8092,35 @@ do
             el:Set(false, false)
         end
     end)
-    local barPos = {x = vp0.X - 268 - 16, y = 12}
-    barPos.x, barPos.y = Win._place(flyBar, barPos.x, barPos.y, Vector2.new(268, 46))
+    local sc0 = flyScaleValue()
+    local barPos = {x = vp0.X - FLYBAR_W * sc0 - 16, y = 12}
+    barPos.x, barPos.y = Win._place(flyBar, barPos.x, barPos.y, Vector2.new(FLYBAR_W * sc0, FLYBAR_H * sc0))
     Win._makeDraggable(flyBar, flyBar, barPos, function()
         return flyBar.AbsoluteSize
     end, nil, function()
         return isDraggingEnabled
     end)
+    Win._makeDraggable(flyBarGrip, flyBar, barPos, function()
+        return flyBar.AbsoluteSize
+    end)
+    connect(Root:GetPropertyChangedSignal("AbsoluteSize"), function()
+        barPos.x, barPos.y = Win._place(flyBar, barPos.x, barPos.y, flyBar.AbsoluteSize)
+        flyPos.x, flyPos.y = Win._place(flyUi, flyPos.x, flyPos.y, flyUi.AbsoluteSize)
+    end)
+    local lastFlyScale
+    local function applyFlyScale()
+        local sc = flyScaleValue()
+        if sc == lastFlyScale then
+            return
+        end
+        lastFlyScale = sc
+        flyBarScale.Scale = sc
+        flyUiScale.Scale = sc
+        barPos.x, barPos.y = Win._place(flyBar, barPos.x, barPos.y, Vector2.new(FLYBAR_W * sc, FLYBAR_H * sc))
+        flyPos.x, flyPos.y = Win._place(flyUi, flyPos.x, flyPos.y, Vector2.new(FLYUI_W * sc, FLYUI_H * sc))
+    end
     connect(RunService.Heartbeat, function()
+        applyFlyScale()
         flyBar.Visible = F.flybar_show ~= false
         local txt = F.fly_on and "FLY: ON" or "FLY: OFF"
         if flyBtn.Text ~= txt then
@@ -9327,6 +9594,71 @@ do
     local CARD = {W = 204, H = 46, DANGER = Color3.fromRGB(150, 50, 60), DANGER_HOT = Color3.fromRGB(220, 70, 80)}
     local press = Win.PressEffect
 
+    local SLOT_MARGIN, SLOT_GAP = 8, 8
+    local function rectOf(inst, pos)
+        if not inst or not inst.Parent then
+            return nil
+        end
+        local size = inst.AbsoluteSize
+        local x, y
+        if pos then
+            x, y = pos.x, pos.y
+        else
+            local o = inst.AbsolutePosition - Root.AbsolutePosition
+            x, y = o.X, o.Y
+        end
+        return {x1 = x, y1 = y, x2 = x + size.X, y2 = y + size.Y}
+    end
+    local function overlaps(a, b, pad)
+        return a.x1 < b.x2 + pad and a.x2 > b.x1 - pad and a.y1 < b.y2 + pad and a.y2 > b.y1 - pad
+    end
+    -- procura o primeiro espaço livre numa grade (linha por linha), sem sobrepor outros flutuantes
+    local function findFreeSlot()
+        local vp = Win._viewport()
+        local cols = math.max(1, math.floor((vp.X - SLOT_MARGIN * 2 + SLOT_GAP) / (CARD.W + SLOT_GAP)))
+        local rows = math.max(1, math.floor((vp.Y - SLOT_MARGIN * 2 + SLOT_GAP) / (CARD.H + SLOT_GAP)))
+        local used = {}
+        for _, f in pairs(floats) do
+            local r = rectOf(f.card, f.ui and f.ui.pos or nil)
+            if r then
+                used[#used + 1] = r
+            end
+        end
+        for _, name in ipairs({"RN_FlyBar", "RN_FlyControls"}) do
+            local o = Root:FindFirstChild(name)
+            if o and o:IsA("GuiObject") and o.Visible then
+                local r = rectOf(o)
+                if r then
+                    used[#used + 1] = r
+                end
+            end
+        end
+        local lr = rectOf(Win.Launcher)
+        if lr and Win.Launcher.Visible then
+            used[#used + 1] = lr
+        end
+        for row = 0, rows - 1 do
+            for col = 0, cols - 1 do
+                local x = SLOT_MARGIN + col * (CARD.W + SLOT_GAP)
+                local y = SLOT_MARGIN + row * (CARD.H + SLOT_GAP)
+                local cand = {x1 = x, y1 = y, x2 = x + CARD.W, y2 = y + CARD.H}
+                local free = true
+                for _, r in ipairs(used) do
+                    if overlaps(cand, r, 2) then
+                        free = false
+                        break
+                    end
+                end
+                if free then
+                    return x, y
+                end
+            end
+        end
+        -- tela cheia: empilha em cascata, sempre dentro dos limites
+        local n = countFloats()
+        return SLOT_MARGIN + (n % 6) * 20, SLOT_MARGIN + (n % 6) * 20
+    end
+
     local function buildCard(kind, id, label, panelH)
         local ui = {expanded = false, panelH = panelH}
         local card = new("Frame", {
@@ -9465,10 +9797,8 @@ do
         end
 
         function ui.attach(onTap)
-            local n = countFloats()
-            local vp = Win._viewport()
-            local col = math.floor(n / 6)
-            ui.pos = {x = vp.X * 0.38 + col * (CARD.W + 8), y = 8 + (n % 6) * (CARD.H + 6)}
+            local sx, sy = findFreeSlot()
+            ui.pos = {x = sx, y = sy}
             ui.pos.x, ui.pos.y = Win._place(card, ui.pos.x, ui.pos.y, Vector2.new(CARD.W, CARD.H))
             local function size()
                 return card.AbsoluteSize
@@ -9545,17 +9875,36 @@ do
         end)
         makeLabel(ui.panel, "s", {Position = UDim2.fromOffset(170, 3), Size = UDim2.fromOffset(20, 28), ZIndex = 8, TextColor3 = Theme.SubText})
 
+        -- dois estados independentes:
+        --   looping = configuração "Loop" (só define se a ação se repete)
+        --   active  = função principal ligada pelo toque no botão principal
         local looping = false
+        local active = false
+        local repeating = false
         local function repaint()
             loopBtn.Text = looping and "🔁 LOOP: ON" or "🔁 LOOP: OFF"
             loopBtn.BackgroundColor3 = looping and Theme.Accent or Theme.Off
-            ui.dot.Visible = looping
-            main.BackgroundColor3 = looping and Theme.Element:Lerp(Theme.Accent, 0.3) or Theme.Element
+            ui.dot.Visible = active
+            main.BackgroundColor3 = active and Theme.Element:Lerp(Theme.Accent, 0.3) or Theme.Element
         end
 
-        local function run()
+        -- a repetição só roda quando a função principal está ativa E o Loop está ligado
+        local function syncRepeat()
+            local want = active and looping
+            if want and not repeating then
+                repeating = true
+                startLoop(loopKey, fn, function()
+                    return interval
+                end)
+            elseif not want and repeating then
+                repeating = false
+                stopLoop(loopKey)
+            end
+        end
+
+        local function runOnce()
             main.BackgroundColor3 = Theme.Accent
-            tween(main, 0.25, {BackgroundColor3 = looping and Theme.Element:Lerp(Theme.Accent, 0.3) or Theme.Element})
+            tween(main, 0.25, {BackgroundColor3 = active and Theme.Element:Lerp(Theme.Accent, 0.3) or Theme.Element})
             task.spawn(function()
                 local ok, err = pcall(fn)
                 if not ok then
@@ -9564,27 +9913,35 @@ do
             end)
         end
 
-        local function setLoop(on)
-            looping = on
-            repaint()
-            if on then
-                startLoop(loopKey, fn, function()
-                    return interval
-                end)
+        -- um único toque no botão principal
+        local function onMainTap()
+            if active then
+                active = false
+                repaint()
+                syncRepeat()
+            elseif looping then
+                active = true
+                repaint()
+                syncRepeat()
             else
-                stopLoop(loopKey)
+                runOnce()
             end
         end
+
         loopBtn.MouseButton1Click:Connect(function()
-            setLoop(not looping)
+            looping = not looping
+            repaint()
+            syncRepeat()
         end)
         ui.onClose = function()
+            active = false
+            repeating = false
             stopLoop(loopKey)
             floats[id] = nil
             card:Destroy()
         end
 
-        ui.attach(run)
+        ui.attach(onMainTap)
         floats[id] = {card = card, loopKey = loopKey, num = num, ui = ui, repaint = repaint}
     end
 
@@ -10883,7 +11240,7 @@ do
         Name = "MenuBackground", BackgroundTransparency = 1, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1),
         ScaleType = Enum.ScaleType.Crop, ImageTransparency = 0.3, ZIndex = 0, Visible = false,
     }, MainFrame)
-    corner(MenuBackground, 12)
+    corner(MenuBackground, 14)
 
     local function normalizeId(raw)
         raw = trim(raw)
@@ -10958,9 +11315,9 @@ do
 
     local ui = tabCfg:AddSection("Interface")
     ui:AddColorPicker({
-        Name = "🎨 Cor de destaque do menu", Flag = "accent", Default = "225, 29, 46", CallOnInit = true,
+        Name = "🎨 Cor de destaque do menu", Flag = "accent", Default = "75, 126, 255", CallOnInit = true,
         Callback = function(rgb)
-            Win:SetAccent(toColor(rgb, Color3.fromRGB(225, 29, 46)))
+            Win:SetAccent(toColor(rgb, Color3.fromRGB(75, 126, 255)))
         end,
     })
     ui:AddToggle({Name = "Animação de abertura", Flag = "intro_on", Default = true, Feature = false})
@@ -11205,55 +11562,69 @@ end)
 local function playIntro()
     Win:SetVisible(false)
 
-    local RED = Color3.fromRGB(228, 22, 40)
-    local RED_HOT = Color3.fromRGB(255, 98, 98)
-    local RED_DEEP = Color3.fromRGB(120, 0, 16)
-    local INK = Color3.fromRGB(6, 6, 9)
+    local TextService = game:GetService("TextService")
+
+    local WORD = "RN TEAM"
+    local WORD_SPLIT = 3
+    local LOGO_IMAGE = "rbxassetid://133657192115931"
+    local DURATION = 3.4
+    local ACCENT = Color3.fromRGB(67, 184, 236)
+    local DEEP = Color3.fromRGB(31, 116, 212)
+    local FG = Color3.fromRGB(242, 245, 251)
     local WHITE = Color3.new(1, 1, 1)
-    local EASE, DIR = Enum.EasingStyle, Enum.EasingDirection
-    local NSK = NumberSequenceKeypoint.new
-    local MID = Vector2.new(0.5, 0.5)
-    local CENTER = UDim2.fromScale(0.5, 0.5)
-    local rng = Random.new()
+    local BLACK = Color3.new(0, 0, 0)
+    local INK = Color3.fromRGB(6, 8, 14)
+    local WFONT = Enum.Font.GothamBold
+
+    local function clamp01(x) return math.max(0, math.min(1, x)) end
+    local function lerp(a, b, t) return a + (b - a) * t end
+    local function mix(a, b, t) return a:Lerp(b, clamp01(t)) end
+    local function segment(t, delay, dur) return clamp01((t - delay) / dur) end
+    local function cubicBezier(x, x1, y1, x2, y2)
+        local function sample(v, a, b)
+            local c = 3 * a
+            local d = 3 * b - 6 * a
+            local e = 1 - 3 * b + 3 * a
+            return ((e * v + d) * v + c) * v
+        end
+        local function slope(v, a, b)
+            local c = 3 * a
+            local d = 3 * b - 6 * a
+            local e = 1 - 3 * b + 3 * a
+            return 3 * e * v * v + 2 * d * v + c
+        end
+        local guess = clamp01(x)
+        for _ = 1, 6 do
+            local dv = slope(guess, x1, x2)
+            if math.abs(dv) < 0.000001 then break end
+            guess = clamp01(guess - (sample(guess, x1, x2) - x) / dv)
+        end
+        return sample(guess, y1, y2)
+    end
+    local function easeOut(v) return cubicBezier(clamp01(v), 0.16, 1, 0.3, 1) end
 
     local vp = Root.AbsoluteSize
     if vp.X < 50 or vp.Y < 50 then
         local cam = Workspace.CurrentCamera
         vp = cam and cam.ViewportSize or Vector2.new(800, 600)
     end
-    local S = math.clamp(math.floor(math.min(vp.X, vp.Y) * 0.32), 96, 170)
+    local FS = math.clamp(math.floor(math.min(vp.X, vp.Y) * 0.085), 24, 40)
 
-    local skipped, outroStarted = false, false
-    local tweens = {}
-    local cover, blur, prog, progConn
+    local function textW(s)
+        local ok, size = pcall(function()
+            return TextService:GetTextSize(s, FS, WFONT, Vector2.new(10000, 10000))
+        end)
+        if ok and size then return size.X end
+        return #s * FS * 0.62
+    end
 
-    local function ti(t, style, dir, delay, repeats, reverses)
-        return TweenInfo.new(t, style or EASE.Quad, dir or DIR.Out, repeats or 0, reverses or false, delay or 0)
-    end
-    local function play(inst, info, props)
-        local tw = TweenService:Create(inst, info, props)
-        tweens[#tweens + 1] = tw
-        tw:Play()
-        return tw
-    end
-    local function circle(inst)
-        return new("UICorner", {CornerRadius = UDim.new(1, 0)}, inst)
-    end
-    local function isAlive()
-        return cover ~= nil and cover.Parent ~= nil and Win:IsAlive()
-    end
+    local skipped = false
+    local cover, blur, skipConn
+
     local function cleanup()
-        for _, tw in ipairs(tweens) do
-            pcall(tw.Cancel, tw)
-        end
-        tweens = {}
-        if progConn then
-            pcall(progConn.Disconnect, progConn)
-            progConn = nil
-        end
-        if prog then
-            pcall(prog.Destroy, prog)
-            prog = nil
+        if skipConn then
+            pcall(skipConn.Disconnect, skipConn)
+            skipConn = nil
         end
         if blur then
             pcall(blur.Destroy, blur)
@@ -11266,302 +11637,279 @@ local function playIntro()
     end
     Win:OnDestroy(cleanup)
 
-    local t0 = os.clock()
-    local function at(t)
-        while isAlive() and not skipped and os.clock() - t0 < t do
-            task.wait()
-        end
-        return isAlive() and not skipped
-    end
-    local function pause(t)
-        local s = os.clock()
-        while isAlive() and os.clock() - s < t do
-            task.wait()
-        end
-        return isAlive()
-    end
-    local function later(delay, fn)
-        task.delay(delay, function()
-            if isAlive() and not skipped then
-                pcall(fn)
-            end
-        end)
-    end
-
-    local groupClass = "Frame"
-    do
-        local ok, probe = pcall(Instance.new, "CanvasGroup")
-        if ok and probe then
-            groupClass = "CanvasGroup"
-            probe:Destroy()
-        end
-    end
-    local hasGroup = groupClass == "CanvasGroup"
-    local function newGroup(props, parent, hidden)
-        props.BackgroundTransparency = 1
-        props.BorderSizePixel = 0
-        if hidden then
-            if hasGroup then
-                props.GroupTransparency = 1
-            else
-                props.Visible = false
-            end
-        end
-        return new(groupClass, props, parent)
-    end
-    local function fadeGroup(g, value, t, style, dir)
-        if hasGroup then
-            play(g, ti(t, style or EASE.Quad, dir or DIR.Out), {GroupTransparency = value})
-        else
-            g.Visible = value < 0.5
-        end
-    end
-
     pcall(function()
         blur = Instance.new("BlurEffect")
         blur.Name = "RN_IntroBlur"
-        blur.Size = 26
+        blur.Size = 0
         blur.Parent = Lighting
     end)
 
     cover = new("Frame", {
-        Name = "RN_Intro", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+        Name = "RN_Intro", Size = UDim2.fromScale(1, 1), BackgroundColor3 = INK, BackgroundTransparency = 1,
         BorderSizePixel = 0, ZIndex = 1000, Active = true, ClipsDescendants = true,
     }, Root)
+
+    local t0 = os.clock()
     cover.InputBegan:Connect(function(input)
         local ut = input.UserInputType
-        if (ut == Enum.UserInputType.MouseButton1 or ut == Enum.UserInputType.Touch)
-            and not outroStarted and os.clock() - t0 > 0.5 then
+        if (ut == Enum.UserInputType.MouseButton1 or ut == Enum.UserInputType.Touch) and os.clock() - t0 > 0.4 then
+            skipped = true
+        end
+    end)
+    skipConn = UserInputService.InputBegan:Connect(function(input)
+        if input.KeyCode == Enum.KeyCode.Escape then
             skipped = true
         end
     end)
 
-    local doors = {}
-    for _, top in ipairs({true, false}) do
-        local d = new("Frame", {
-            Name = top and "DoorTop" or "DoorBottom",
-            Size = UDim2.fromScale(1, 0.5),
-            Position = top and UDim2.fromScale(0, 0) or UDim2.fromScale(0, 0.5),
-            BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 1001,
-        }, cover)
-        local seam = Color3.fromRGB(34, 6, 10)
-        new("UIGradient", {
-            Color = ColorSequence.new(top and INK or seam, top and seam or INK),
-            Rotation = 90,
-        }, d)
-        local fade = NumberSequence.new({NSK(0, 1), NSK(0.2, 0), NSK(0.8, 0), NSK(1, 1)})
-        local glow = new("Frame", {
-            Name = "Glow", AnchorPoint = Vector2.new(0.5, top and 1 or 0),
-            Position = UDim2.new(0.5, 0, top and 1 or 0, 0), Size = UDim2.new(0, 0, 0, 8),
-            BackgroundColor3 = RED, BackgroundTransparency = 0.82, BorderSizePixel = 0, ZIndex = 2,
-        }, d)
-        new("UIGradient", {Transparency = fade}, glow)
-        local line = new("Frame", {
-            Name = "Line", AnchorPoint = Vector2.new(0.5, top and 1 or 0),
-            Position = UDim2.new(0.5, 0, top and 1 or 0, 0), Size = UDim2.new(0, 0, 0, 2),
-            BackgroundColor3 = RED_HOT, BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 3,
-        }, d)
-        new("UIGradient", {Transparency = fade}, line)
-        doors[top and "top" or "bottom"] = {frame = d, glow = glow, line = line}
-    end
-
-    local embers = new("Frame", {
-        Name = "Embers", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1003,
+    local center = new("Frame", {
+        BackgroundTransparency = 1, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(0, 0),
     }, cover)
-    local emberList = {}
-    for i = 1, 22 do
-        local sz = rng:NextInteger(2, 5)
-        local x = rng:NextNumber(0.04, 0.96)
-        local y0 = rng:NextNumber(1.02, 1.12)
-        local y1 = y0 - rng:NextNumber(0.55, 0.95)
-        local dur = rng:NextNumber(2.6, 4.6)
-        local delay = rng:NextNumber(0, 1.8)
-        local p = new("Frame", {
-            Size = UDim2.fromOffset(sz, sz), Position = UDim2.fromScale(x, y0),
-            BackgroundColor3 = (i % 3 == 0) and WHITE or RED_HOT, BackgroundTransparency = 1, BorderSizePixel = 0,
-        }, embers)
-        circle(p)
-        emberList[#emberList + 1] = p
-        play(p, ti(dur, EASE.Sine, DIR.Out, delay),
-            {Position = UDim2.fromScale(x + rng:NextNumber(-0.05, 0.05), y1)})
-        play(p, ti(dur / 2, EASE.Sine, DIR.Out, delay, 0, true),
-            {BackgroundTransparency = rng:NextNumber(0.25, 0.55)})
+
+    local GLOW_N = 14
+    local function makeGlow(color)
+        local g = {rings = {}}
+        g.root = new("Frame", {
+            BackgroundTransparency = 1, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Visible = false,
+        }, center)
+        for i = 1, GLOW_N do
+            local s = 1 - (i - 1) / GLOW_N
+            local f = new("Frame", {
+                BorderSizePixel = 0, BackgroundColor3 = color, AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(s, s),
+            }, g.root)
+            new("UICorner", {CornerRadius = UDim.new(0.5, 0)}, f)
+            g.rings[i] = f
+        end
+        return g
+    end
+    local function setGlow(g, cx, cy, radius, alpha)
+        if alpha <= 0.003 or radius <= 0.5 then
+            g.root.Visible = false
+            return
+        end
+        g.root.Visible = true
+        g.root.Position = UDim2.fromOffset(cx, cy)
+        g.root.Size = UDim2.fromOffset(radius * 2, radius * 2)
+        local prev = 0
+        for i = 1, GLOW_N do
+            local r = 1 - (i - 0.5) / GLOW_N
+            local target = (1 - r) ^ 1.7 * alpha
+            local a = 1 - (1 - target) / (1 - prev)
+            prev = target
+            g.rings[i].BackgroundTransparency = 1 - math.max(a, 0)
+        end
     end
 
-    local function shock(d0, d1, dur, thick, color)
-        local r = new("Frame", {
-            AnchorPoint = MID, Position = CENTER, Size = UDim2.fromOffset(d0, d0),
-            BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1005,
-        }, cover)
-        circle(r)
-        local st = stroke(r, color or RED_HOT, thick, 0.15)
-        play(r, ti(dur, EASE.Quint, DIR.Out), {Size = UDim2.fromOffset(d1, d1)})
-        play(st, ti(dur, EASE.Quad, DIR.In), {Transparency = 1, Thickness = 0.5})
+    local function hexPoints(cx, cy, r, rot)
+        local pts = {}
+        for i = 0, 5 do
+            local a = -math.pi / 2 + i * math.pi / 3 + rot
+            pts[i + 1] = Vector2.new(cx + math.cos(a) * r, cy + math.sin(a) * r)
+        end
+        return pts
+    end
+    local function setLine(f, p1, p2, thick, color, alpha)
+        if alpha <= 0.003 then
+            f.Visible = false
+            return
+        end
+        local dx, dy = p2.X - p1.X, p2.Y - p1.Y
+        f.Visible = true
+        f.Position = UDim2.fromOffset((p1.X + p2.X) / 2, (p1.Y + p2.Y) / 2)
+        f.Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy), thick)
+        f.Rotation = math.deg(math.atan2(dy, dx))
+        f.BackgroundColor3 = color
+        f.BackgroundTransparency = 1 - alpha
+    end
+    local function newLineFrame()
+        return new("Frame", {
+            BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), Visible = false,
+        }, center)
     end
 
-    local TS = math.max(14, math.floor(S * 0.2))
-    local tight, wide = math.floor(TS * 1.25), math.floor(TS * 2.0)
-    local SLOT_MID = 4
-    local WORD = {
-        {"R", 1, RED_HOT}, {"N", 2, RED_HOT},
-        {"T", 3, WHITE}, {"E", 4, WHITE}, {"A", 5, WHITE}, {"M", 6, WHITE},
+    local halo = makeGlow(ACCENT)
+    local ghost, ring6 = {}, {}
+    for i = 1, 6 do ghost[i] = newLineFrame() end
+
+    local hasGroup = false
+    do
+        local ok, probe = pcall(Instance.new, "CanvasGroup")
+        if ok and probe then
+            hasGroup = true
+            probe:Destroy()
+        end
+    end
+    local logo = new(hasGroup and "CanvasGroup" or "Frame", {
+        BackgroundTransparency = 1, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5),
+    }, center)
+    for i = 0, 5 do
+        local a1 = -math.pi / 2 + i * math.pi / 3
+        local a2 = -math.pi / 2 + (i + 1) * math.pi / 3
+        local x1, y1 = 0.5 + math.cos(a1) * 0.44, 0.5 + math.sin(a1) * 0.44
+        local x2, y2 = 0.5 + math.cos(a2) * 0.44, 0.5 + math.sin(a2) * 0.44
+        new("Frame", {
+            BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale((x1 + x2) / 2, (y1 + y2) / 2),
+            Size = UDim2.fromScale(math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2), 0.05),
+            Rotation = math.deg(math.atan2(y2 - y1, x2 - x1)),
+            BackgroundColor3 = mix(ACCENT, DEEP, i / 5),
+        }, logo)
+    end
+    local logoImg = new("ImageLabel", {
+        BackgroundColor3 = INK, BackgroundTransparency = 0, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.66, 0.66),
+        Image = LOGO_IMAGE, ScaleType = Enum.ScaleType.Crop,
+    }, logo)
+    new("UICorner", {CornerRadius = UDim.new(0.5, 0)}, logoImg)
+
+    for i = 1, 6 do ring6[i] = newLineFrame() end
+    local flash = makeGlow(WHITE)
+    local nodes = {
+        {glow = makeGlow(ACCENT), delay = 1.65, side = -1},
+        {glow = makeGlow(ACCENT), delay = 1.75, side = 1},
     }
-    for _, w in ipairs(WORD) do
-        if w[2] >= 3 then
-            w[2] = w[2] + 1
-        end
+    for _, n in ipairs(nodes) do
+        n.dot = new("Frame", {
+            BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0.5), BackgroundColor3 = WHITE, Visible = false,
+        }, center)
+        new("UICorner", {CornerRadius = UDim.new(0.5, 0)}, n.dot)
     end
-    local wordY = math.floor(S * 0.96)
-    local wordGroup = newGroup({
-        Name = "Word", AnchorPoint = MID, Position = UDim2.new(0.5, 0, 0.5, wordY),
-        Size = UDim2.fromOffset(S * 4.2, TS * 2.6), ZIndex = 1006,
-    }, cover, false)
-    local letters = {}
-    for i, w in ipairs(WORD) do
-        letters[i] = makeLabel(wordGroup, w[1], {
-            AnchorPoint = MID, Position = UDim2.new(0.5, (w[2] - SLOT_MID) * wide, 0.38, 0),
-            Size = UDim2.fromOffset(tight, TS * 1.4), Font = FONT_BOLD, TextSize = TS,
-            TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center,
-            TextColor3 = RED_HOT, TextTransparency = 1, ZIndex = 2,
-        })
-    end
-    local underline = new("Frame", {
-        AnchorPoint = MID, Position = UDim2.new(0.5, 0, 0, math.floor(TS * 1.95)), Size = UDim2.fromOffset(0, 2),
-        BackgroundColor3 = RED, BorderSizePixel = 0, ZIndex = 2,
-    }, wordGroup)
-    new("UIGradient", {
-        Transparency = NumberSequence.new({NSK(0, 1), NSK(0.25, 0), NSK(0.75, 0), NSK(1, 1)}),
-    }, underline)
 
-    local STATUS = {"Iniciando núcleo", "Carregando módulos", "Aplicando configurações", "Pronto"}
-    local HW = math.clamp(math.floor(vp.X * 0.4), 170, 300)
-    local hud = newGroup({
-        Name = "Hud", AnchorPoint = Vector2.new(0.5, 1),
-        Position = UDim2.new(0.5, 0, 1, -math.max(18, math.floor(vp.Y * 0.07))),
-        Size = UDim2.fromOffset(HW + 24, 40), ZIndex = 1006,
-    }, cover, true)
-    local inner = new("Frame", {
-        Position = UDim2.fromOffset(12, 2), Size = UDim2.fromOffset(HW, 36), BackgroundTransparency = 1, BorderSizePixel = 0,
-    }, hud)
-    local status = makeLabel(inner, STATUS[1], {
-        Size = UDim2.new(0.72, 0, 0, 14), TextSize = 11, TextColor3 = Theme.SubText, ZIndex = 2,
-    })
-    local pct = makeLabel(inner, "0%", {
-        AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 0), Size = UDim2.new(0.28, 0, 0, 14),
-        TextSize = 11, Font = FONT_BOLD, TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 2,
-    })
-    local track = new("Frame", {
-        Position = UDim2.fromOffset(0, 22), Size = UDim2.new(1, 0, 0, 3),
-        BackgroundColor3 = Color3.fromRGB(34, 34, 44), BorderSizePixel = 0, ZIndex = 2,
-    }, inner)
-    corner(track, 2)
-    local fill = new("Frame", {
-        Size = UDim2.fromScale(0, 1), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 3,
-    }, track)
-    corner(fill, 2)
-    new("UIGradient", {Color = ColorSequence.new(RED_DEEP, RED_HOT)}, fill)
-    local tipGlow = new("Frame", {
-        AnchorPoint = MID, Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(18, 18),
-        BackgroundColor3 = RED, BackgroundTransparency = 0.7, BorderSizePixel = 0, ZIndex = 4,
-    }, fill)
-    circle(tipGlow)
-    local tip = new("Frame", {
-        AnchorPoint = MID, Position = UDim2.fromScale(1, 0.5), Size = UDim2.fromOffset(7, 7),
-        BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 5,
-    }, fill)
-    circle(tip)
-
-    local statusIdx = 1
-    prog = Instance.new("NumberValue")
-    progConn = prog.Changed:Connect(function(v)
-        fill.Size = UDim2.new(math.clamp(v / 100, 0, 1), 0, 1, 0)
-        pct.Text = string.format("%d%%", math.floor(v + 0.5))
-        local idx = (v < 30 and 1) or (v < 62 and 2) or (v < 94 and 3) or 4
-        if idx ~= statusIdx then
-            statusIdx = idx
-            status.Text = STATUS[idx]
-            status.TextTransparency = 0.7
-            play(status, ti(0.25), {TextTransparency = 0})
-            if idx == 4 then
-                pct.TextColor3 = RED_HOT
-            end
+    local letters, advances = {}, {}
+    for i = 1, #WORD do
+        local ch = WORD:sub(i, i)
+        advances[i] = textW(ch) - 0.6
+        local function mk(color)
+            return new("TextLabel", {
+                BackgroundTransparency = 1, BorderSizePixel = 0, Font = WFONT, Text = ch, TextSize = FS,
+                TextColor3 = color, TextXAlignment = Enum.TextXAlignment.Left,
+                TextYAlignment = Enum.TextYAlignment.Center, TextWrapped = false,
+                Size = UDim2.fromOffset(advances[i] + 14, FS + 8), TextTransparency = 1,
+            }, center)
         end
-    end)
+        letters[i] = {shadow = mk(BLACK), main = mk(FG)}
+    end
+    local wordWidth = textW(WORD) - 0.6 * (#WORD - 1)
+    local leadWidth = textW(WORD:sub(1, WORD_SPLIT))
 
     local touchOnly = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled
-    local hint = makeLabel(cover, touchOnly and "Toque para pular" or "Clique para pular", {
-        AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -10), Size = UDim2.fromOffset(140, 14),
-        TextSize = 10, TextColor3 = Color3.fromRGB(120, 120, 140), TextTransparency = 1,
-        TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 1007,
-    })
+    local hint = new("TextLabel", {
+        BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, -14, 1, -10),
+        Size = UDim2.fromOffset(140, 14), Font = FONT, TextSize = 10, Text = touchOnly and "Toque para pular" or "Clique para pular",
+        TextColor3 = Color3.fromRGB(150, 156, 175), TextTransparency = 1, TextXAlignment = Enum.TextXAlignment.Right,
+    }, cover)
 
-    local function sequence()
-        later(0.8, function()
-            play(hint, ti(0.5), {TextTransparency = 0.35})
-        end)
+    local function step(t)
+        local overlayAlpha = 1 - easeOut(segment(t, 3.12, DURATION - 3.12))
+        local fadeIn = clamp01(t / 0.35)
 
-        if not at(1.2) then return false end
-        for i, l in ipairs(letters) do
-            local w = WORD[i]
-            local d = (i - 1) * 0.07
-            play(l, ti(0.9, EASE.Quint, DIR.Out, d),
-                {Position = UDim2.new(0.5, (w[2] - SLOT_MID) * tight, 0.38, 0), TextColor3 = w[3]})
-            play(l, ti(0.5, EASE.Quad, DIR.Out, d), {TextTransparency = 0})
+        cover.BackgroundTransparency = 1 - 0.6 * fadeIn * overlayAlpha
+        if blur then blur.Size = 22 * fadeIn * overlayAlpha end
+        hint.TextTransparency = 1 - 0.65 * segment(t, 0.8, 0.5) * overlayAlpha
+
+        local iconSize = 2.35 * FS
+        local gap = 0.42 * FS
+        local totalWidth = iconSize + gap + wordWidth
+        local baseLeft = -totalWidth / 2
+        local shift = (gap + wordWidth) / 2
+        local lock = easeOut(segment(t, 1.95, 0.95))
+        local lockT = shift * (1 - lock)
+        local settle = lerp(1.7, 1, lock)
+        local breathe = t > 3 and 1 + 0.03 * math.sin((t - 3) / 2.3 * math.pi) or 1
+        local scale = settle * breathe
+        local cx, cy = baseLeft + iconSize / 2 + lockT, 0
+        local radius = iconSize / 2
+
+        local haloA = 0.55 * cubicBezier(segment(t, 0.6, 1.5), 0, 0, 0.58, 1)
+        if t > 3 then haloA = haloA * (1 + 0.12 * math.sin((t - 3) / 2.3 * math.pi)) end
+        setGlow(halo, cx, cy, radius * 1.5 * scale, haloA * overlayAlpha)
+
+        local ghostA = 0.14 * segment(t, 2.5, 1) * overlayAlpha
+        local gp = hexPoints(cx, cy, radius * scale, -t * 0.2)
+        for i = 1, 6 do setLine(ghost[i], gp[i], gp[i % 6 + 1], 1, FG, ghostA) end
+
+        local ringProg = cubicBezier(segment(t, 0.2, 0.9), 0.65, 0, 0.35, 1)
+        local ringRot = lerp(math.pi / 3, 0, easeOut(segment(t, 0.2, 1.9)))
+        local ringA = 0.85 * segment(t, 0.2, 0.45) * overlayAlpha
+        local rp = hexPoints(cx, cy, radius * 0.92 * scale, ringRot)
+        for i = 1, 6 do
+            local frac = clamp01(ringProg * 6 - (i - 1))
+            if frac > 0 then
+                local p1 = rp[i]
+                local p2 = p1:Lerp(rp[i % 6 + 1], frac)
+                setLine(ring6[i], p1, p2, 1.8, mix(ACCENT, DEEP, (i - 1 + frac / 2) / 6), ringA)
+            else
+                ring6[i].Visible = false
+            end
         end
-        later(0.5, function()
-            play(underline, ti(0.8, EASE.Quint, DIR.Out), {Size = UDim2.fromOffset(tight * 7 + 24, 2)})
-        end)
 
-        if not at(1.6) then return false end
-        fadeGroup(hud, 0, 0.4)
-        play(prog, ti(0.75, EASE.Quad, DIR.Out), {Value = 34})
-        if not at(2.55) then return false end
-        play(prog, ti(0.7, EASE.Quad, DIR.InOut), {Value = 71})
-        if not at(3.4) then return false end
-        play(prog, ti(0.6, EASE.Quad, DIR.Out), {Value = 100})
-
-        if not at(4.5) then return false end
-        return true
-    end
-
-    local function outro(fast)
-        outroStarted = true
-        local k = fast and 0.55 or 1
-
-        fadeGroup(hud, 1, 0.3 * k)
-        fadeGroup(wordGroup, 1, 0.45 * k)
-        play(wordGroup, ti(0.45 * k, EASE.Quad, DIR.In), {Position = UDim2.new(0.5, 0, 0.5, wordY + 14)})
-        play(hint, ti(0.2 * k), {TextTransparency = 1})
-        for _, p in ipairs(emberList) do
-            play(p, ti(0.3 * k), {BackgroundTransparency = 1})
-        end
-        for _, d in pairs(doors) do
-            play(d.line, ti(0.5 * k, EASE.Quint, DIR.Out), {Size = UDim2.new(1, 0, 0, 4), BackgroundColor3 = WHITE})
-            play(d.glow, ti(0.5 * k, EASE.Quint, DIR.Out), {Size = UDim2.new(1, 0, 0, 18), BackgroundColor3 = RED_HOT, BackgroundTransparency = 0.6})
+        local logoProg = segment(t, 0.2, 1.5)
+        local logoE = easeOut(logoProg)
+        local logoSize = iconSize * 0.88 * lerp(0.38, 1, logoE) * scale
+        logo.Position = UDim2.fromOffset(cx, cy)
+        logo.Size = UDim2.fromOffset(logoSize, logoSize)
+        logo.Rotation = math.deg(lerp(-2 * math.pi / 3, 0, logoE))
+        local logoAlpha = clamp01(logoProg / 0.45) * overlayAlpha
+        if hasGroup then
+            logo.GroupTransparency = 1 - logoAlpha
+        else
+            logo.Visible = logoAlpha > 0.3
         end
 
-        if not pause(0.6 * k) then return end
-
-        Win:SetVisible(START_OPEN)
-        if blur then
-            play(blur, ti(0.95 * k, EASE.Quad, DIR.Out), {Size = 0})
+        local fl = segment(t, 1.6, 0.7)
+        if fl > 0 and fl < 1 then
+            local fa = fl < 0.4 and lerp(0, 0.9, fl / 0.4) or lerp(0.9, 0, (fl - 0.4) / 0.6)
+            setGlow(flash, cx, cy, radius * 1.4 * lerp(0.5, 1.5, fl) * scale, fa * overlayAlpha)
+        else
+            flash.root.Visible = false
         end
-        local open = ti(0.95 * k, EASE.Quint, DIR.InOut)
-        play(doors.top.frame, open, {Position = UDim2.fromScale(0, -0.5)})
-        play(doors.bottom.frame, open, {Position = UDim2.fromScale(0, 1)})
-        for _, d in pairs(doors) do
-            play(d.line, ti(0.7 * k, EASE.Quad, DIR.In), {BackgroundTransparency = 1})
-            play(d.glow, ti(0.7 * k, EASE.Quad, DIR.In), {BackgroundTransparency = 1})
-        end
-        shock(S * 0.6, math.max(vp.X, vp.Y) * 1.3, 0.9 * k, 3, WHITE)
 
-        pause(1.0 * k)
+        for _, n in ipairs(nodes) do
+            local p = segment(t, n.delay, 1.1)
+            if p > 0 and p < 1 then
+                local a = p < 0.35 and lerp(0, 0.95, p / 0.35) or lerp(0.95, 0, (p - 0.35) / 0.65)
+                local nx = cx + n.side * iconSize * 0.46 * scale
+                setGlow(n.glow, nx, cy, lerp(3.3, 26, p), a * overlayAlpha)
+                local dr = lerp(1, 3, p)
+                n.dot.Visible = true
+                n.dot.Position = UDim2.fromOffset(nx, cy)
+                n.dot.Size = UDim2.fromOffset(dr * 2, dr * 2)
+                n.dot.BackgroundTransparency = 1 - a * overlayAlpha
+            else
+                n.glow.root.Visible = false
+                n.dot.Visible = false
+            end
+        end
+
+        local x0 = baseLeft + iconSize + gap + lockT
+        local gradStart = x0 + leadWidth - 1.8
+        local gradEnd = x0 + wordWidth
+        local x = x0
+        for i = 1, #WORD do
+            local prog = segment(t, 2.1 + (i - 1) * 0.05, 0.7)
+            local e = easeOut(prog)
+            local a = clamp01(prog / 0.5) * overlayAlpha
+            local ly = -1.2 + (1 - e) * 0.55 * FS - (FS + 8) / 2
+            local L = letters[i]
+            L.main.Position = UDim2.fromOffset(x, ly)
+            L.shadow.Position = UDim2.fromOffset(x, ly + 1.5)
+            L.main.TextTransparency = 1 - a
+            L.shadow.TextTransparency = 1 - a * 0.55
+            if i > WORD_SPLIT then
+                L.main.TextColor3 = mix(ACCENT, DEEP, (x + advances[i] / 2 - gradStart) / (gradEnd - gradStart))
+            end
+            x = x + advances[i]
+        end
     end
 
     local ok, err = pcall(function()
-        local finished = sequence()
-        if isAlive() then
-            outro(not finished)
+        while Win:IsAlive() and not skipped and cover do
+            local t = os.clock() - t0
+            if t >= DURATION then break end
+            step(t)
+            RunService.RenderStepped:Wait()
         end
     end)
     cleanup()
